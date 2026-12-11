@@ -104,7 +104,6 @@ pub(crate) fn parse_candles(v: &serde_json::Value, daily: bool) -> Result<Vec<Ba
                 low: num(r.get(3)?)?,
                 close: num(r.get(4)?)?,
                 quote_volume: None,
-                open_interest: None,
                 volume: num(r.get(5)?).unwrap_or(0.0),
             })
         })

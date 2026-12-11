@@ -866,7 +866,6 @@ impl HostState {
             low: NA,
             close: NA,
             quote_volume: None,
-            open_interest: None,
             volume: NA,
         })
     }
@@ -1393,7 +1392,6 @@ pub fn dry_bars(n: usize) -> Vec<Bar> {
                 low: open.min(price) * 0.996,
                 close: price,
                 quote_volume: None,
-                open_interest: None,
                 volume: 1000.0 + (x % 500) as f64,
             }
         })

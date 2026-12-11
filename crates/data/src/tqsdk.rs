@@ -17,7 +17,9 @@
 //! symbol and interval, kept open for its live bars. Every interval up to a
 //! day comes from TianQin as it is (it builds bars of any length, night
 //! sessions in the next trading day's daily bar); weeks and months are
-//! built from the days.
+//! built from the days. A symbol's open interest is a ticker of its own,
+//! TradingView's way and like the perpetuals' (`opentern_data::oi`): its id
+//! and `_OI` (`TQ:SHFE.rb2705_OI`), from the same window's klines.
 
 use crate::provider::{self, Error, KEY_REFUSED, Live, Provider, Result};
 use crossbeam_channel::{Receiver, RecvTimeoutError, Sender, TryRecvError};
@@ -67,6 +69,7 @@ enum Ask {
     Bars {
         symbol: tqsdk_rs::Symbol,
         duration: Duration,
+        oi: bool,
         reply: Reply,
     },
     /// A window's last two bars (the one that just closed, the forming one)
@@ -74,6 +77,7 @@ enum Ask {
     Watch {
         symbol: tqsdk_rs::Symbol,
         duration: Duration,
+        oi: bool,
         tx: Sender<Update>,
     },
     /// TianQin's details of a symbol.
@@ -182,6 +186,7 @@ impl Tq {
         self.ask(Ask::Bars {
             symbol: symbol(sym)?,
             duration: duration(tf)?,
+            oi: is_oi(sym),
             reply,
         })?;
         let bars = bars.recv_timeout(LOAD).map_err(|_| Error::Offline)??;
@@ -225,6 +230,7 @@ impl Provider for Tq {
         self.ask(Ask::Watch {
             symbol: symbol(sym)?,
             duration: duration(tf)?,
+            oi: is_oi(sym),
             tx,
         })?;
         let mut last = i64::MIN;
@@ -299,8 +305,8 @@ fn start(user: &str, password: &str) -> Result<Sender<Ask>> {
 /// fails (callers then see their channels close) or nobody can ask anymore.
 async fn serve(mut api: TqApi, asks: Receiver<Ask>) {
     let mut windows: HashMap<(String, Duration), SeriesRef<Kline>> = HashMap::new();
-    let mut waiting: Vec<(SeriesRef<Kline>, Reply)> = Vec::new();
-    let mut watches: Vec<(SeriesRef<Kline>, Sender<Update>)> = Vec::new();
+    let mut waiting: Vec<(SeriesRef<Kline>, bool, Reply)> = Vec::new();
+    let mut watches: Vec<(SeriesRef<Kline>, bool, Sender<Update>)> = Vec::new();
     let mut quotes: HashMap<String, LiveRef<Quote>> = HashMap::new();
     let mut quoting: Vec<(LiveRef<Quote>, QuoteReply, Instant)> = Vec::new();
     loop {
@@ -309,17 +315,23 @@ async fn serve(mut api: TqApi, asks: Receiver<Ask>) {
                 Ok(Ask::Bars {
                     symbol,
                     duration,
+                    oi,
                     reply,
                 }) => match window(&mut api, &mut windows, symbol, duration) {
-                    Ok(w) => waiting.push((w, reply)),
+                    Ok(w) => waiting.push((w, oi, reply)),
                     Err(e) => {
                         let _ = reply.send(Err(error(e)));
                     }
                 },
-                Ok(Ask::Watch { symbol, duration, tx }) => {
+                Ok(Ask::Watch {
+                    symbol,
+                    duration,
+                    oi,
+                    tx,
+                }) => {
                     // A window that can't open drops `tx`: the stream ends.
                     if let Ok(w) = window(&mut api, &mut windows, symbol, duration) {
-                        watches.push((w, tx));
+                        watches.push((w, oi, tx));
                     }
                 }
                 Ok(Ask::Info { symbol, reply }) => {
@@ -352,10 +364,10 @@ async fn serve(mut api: TqApi, asks: Receiver<Ask>) {
                 }
             }
         }
-        waiting.retain(|(w, reply)| match api.component().series_readiness(w) {
+        waiting.retain(|(w, oi, reply)| match api.component().series_readiness(w) {
             Ok(Readiness::Pending) => true,
             Ok(Readiness::Ready) => {
-                let _ = reply.send(Ok(rows(w)));
+                let _ = reply.send(Ok(rows(w, *oi)));
                 false
             }
             Err(e) => {
@@ -378,10 +390,12 @@ async fn serve(mut api: TqApi, asks: Receiver<Ask>) {
             return;
         };
         // A stream that ended is dropped at its window's next update.
-        watches.retain(|(w, tx)| match pulse.series_change(w).and_then(|_| last_two(w)) {
-            Some(update) => tx.send(update).is_ok(),
-            None => true,
-        });
+        watches.retain(
+            |(w, oi, tx)| match pulse.series_change(w).and_then(|_| last_two(w, *oi)) {
+                Some(update) => tx.send(update).is_ok(),
+                None => true,
+            },
+        );
     }
 }
 
@@ -502,23 +516,23 @@ fn daily(w: &SeriesRef<Kline>) -> bool {
     w.key().duration_ns >= 86_400_000_000_000
 }
 
-fn rows(w: &SeriesRef<Kline>) -> Vec<Bar> {
+fn rows(w: &SeriesRef<Kline>, oi: bool) -> Vec<Bar> {
     let daily = daily(w);
     w.with_columns(|v| {
         (0..v.len())
             .filter_map(|i| v.row(i))
-            .filter_map(|k| bar(&k, daily))
+            .filter_map(|k| bar(&k, daily, oi))
             .collect()
     })
     .unwrap_or_default()
 }
 
-fn last_two(w: &SeriesRef<Kline>) -> Option<Update> {
+fn last_two(w: &SeriesRef<Kline>, oi: bool) -> Option<Update> {
     let daily = daily(w);
     w.with_columns(|v| {
         let n = v.len();
-        let forming = bar(&v.row(n.checked_sub(1)?)?, daily)?;
-        let closed = n.checked_sub(2).and_then(|i| v.row(i)).and_then(|k| bar(&k, daily));
+        let forming = bar(&v.row(n.checked_sub(1)?)?, daily, oi)?;
+        let closed = n.checked_sub(2).and_then(|i| v.row(i)).and_then(|k| bar(&k, daily, oi));
         Some((closed, forming))
     })
     .ok()
@@ -566,8 +580,14 @@ pub fn code(typed: &str) -> Option<String> {
     Some(format!("{prefix}{ex}.{c}"))
 }
 
+/// An open interest ticker (`TQ:SHFE.rb2705_OI`).
+fn is_oi(sym: &Symbol) -> bool {
+    sym.ticker().ends_with("_OI")
+}
+
+/// TianQin's symbol, an open interest ticker's too (its contract's).
 fn symbol(sym: &Symbol) -> Result<tqsdk_rs::Symbol> {
-    code(sym.ticker())
+    code(sym.ticker().trim_end_matches("_OI"))
         .and_then(|c| tqsdk_rs::Symbol::new(c).ok())
         .ok_or_else(|| Error::Bad(format!("{} isn't a TianQin symbol.", sym.ticker())))
 }
@@ -578,10 +598,27 @@ fn duration(tf: Timeframe) -> Result<Duration> {
         .ok_or_else(|| Error::Bad(format!("{} bars aren't available for this symbol.", tf.label())))
 }
 
-/// A kline as a bar. TianQin dates a day or week at 00:00 Beijing time of
-/// its trading day (Monday for a week); like every source's, it's stamped
-/// at 00:00 UTC of that date.
-fn bar(k: &Kline, daily: bool) -> Option<Bar> {
+/// A kline as a bar: its prices, or with `oi` its open interest (opening
+/// at the bar's start and closing at its end, as the perpetuals' do; no
+/// volume). TianQin dates a day or week at 00:00 Beijing time of its
+/// trading day (Monday for a week); like every source's, it's stamped at
+/// 00:00 UTC of that date.
+fn bar(k: &Kline, daily: bool, oi: bool) -> Option<Bar> {
+    if oi {
+        let close = k.close_oi;
+        let open = if k.open_oi > 0.0 { k.open_oi } else { close };
+        let k = Kline {
+            open,
+            high: open.max(close),
+            low: open.min(close),
+            close,
+            volume: 0,
+            ..*k
+        };
+        return (close > 0.0 && close.is_finite())
+            .then(|| bar(&k, daily, false))
+            .flatten();
+    }
     let ok = [k.open, k.high, k.low, k.close].iter().all(|v| v.is_finite());
     let t = k.datetime_ns / 1_000_000;
     let time = if daily {
@@ -598,7 +635,6 @@ fn bar(k: &Kline, daily: bool) -> Option<Bar> {
         close: k.close,
         volume: k.volume as f64,
         quote_volume: None,
-        open_interest: (k.close_oi > 0.0).then_some(k.close_oi),
     })
 }
 
@@ -645,22 +681,33 @@ mod tests {
             open_oi: 0.0,
             close_oi: 0.0,
         };
-        let b = bar(&k, false).unwrap();
+        let b = bar(&k, false, false).unwrap();
         assert_eq!((b.time, b.close, b.volume), (1_735_693_200_000, 3505.0, 1200.0));
-        // No open interest (0) stays unknown; held at the close otherwise.
-        assert_eq!(b.open_interest, None);
+        assert!(bar(&Kline { open: f64::NAN, ..k }, false, false).is_none());
+        // Its open interest: from the start to the end, no volume; none
+        // where TianQin has none (0).
+        assert!(bar(&k, false, true).is_none());
         let held = Kline {
-            close_oi: 1_800_000.0,
+            open_oi: 1_800_000.0,
+            close_oi: 1_790_000.0,
             ..k
         };
-        assert_eq!(bar(&held, false).unwrap().open_interest, Some(1_800_000.0));
-        assert!(bar(&Kline { open: f64::NAN, ..k }, false).is_none());
+        let oi = bar(&held, false, true).unwrap();
+        assert_eq!(
+            (oi.open, oi.high, oi.low, oi.close, oi.volume),
+            (1_800_000.0, 1_800_000.0, 1_790_000.0, 1_790_000.0, 0.0)
+        );
+        assert!(is_oi(&Symbol::bare("TQ:KQ.m@SHFE.rb_OI")));
+        assert_eq!(
+            symbol(&Symbol::bare("TQ:KQ.m@SHFE.rb_OI")).unwrap().as_str(),
+            "KQ.m@SHFE.rb"
+        );
         // 11 Dec 2026's daily bar, 00:00 Beijing time: 11 Dec at 00:00 UTC.
         let day = Kline {
             datetime_ns: 1_796_918_400_000_000_000,
             ..k
         };
-        assert_eq!(bar(&day, true).unwrap().time, 1_796_947_200_000);
+        assert_eq!(bar(&day, true, false).unwrap().time, 1_796_947_200_000);
     }
 
     /// A real account (`TQ_AUTH_USER`, `TQ_AUTH_PASS`): lookup, the latest
@@ -721,16 +768,24 @@ mod tests {
             let bars = tq.latest(&sym, tf, WIDTH).expect("latest");
             let (first, last) = (bars.first().expect("bars"), bars.last().expect("bars"));
             println!(
-                "{}: {} bars, {} to {} (last close {}, open interest {:?})",
+                "{}: {} bars, {} to {} (last close {})",
                 tf.label(),
                 bars.len(),
                 first.time,
                 last.time,
-                last.close,
-                last.open_interest
+                last.close
             );
             assert!(tq.before(&sym, tf, first.time, 500).expect("before").is_empty());
         }
+        // Its open interest ticker, from the same klines.
+        let oi = Symbol::bare(&format!("{}_OI", sym.id));
+        let held = tq
+            .latest(&oi, Timeframe::parse("1D").unwrap(), 3)
+            .expect("open interest");
+        println!(
+            "open interest: {:?}",
+            held.iter().map(|b| (b.time, b.open, b.close)).collect::<Vec<_>>()
+        );
         let until = Instant::now() + Duration::from_secs(30);
         tq.stream(&sym, Timeframe::parse("1m").unwrap(), &mut |l| {
             if let Live::Bar(b) = l {

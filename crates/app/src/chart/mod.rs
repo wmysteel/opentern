@@ -2194,7 +2194,6 @@ mod tests {
                     low: c - 1.0,
                     close: c,
                     quote_volume: None,
-                    open_interest: None,
                     volume: 10.0,
                 }
             })
@@ -2915,7 +2914,6 @@ mod tests {
             low: 1.0,
             close: 1.0,
             quote_volume: None,
-            open_interest: None,
             volume: 1.0,
         };
         let open = |id: &str, tf: &str, bars: Vec<Bar>| {

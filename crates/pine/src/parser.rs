@@ -1120,7 +1120,6 @@ mod tests {
                         low: 0.5,
                         close: 1.5,
                         quote_volume: None,
-                        open_interest: None,
                         volume: 1.0,
                     })
                     .collect();
@@ -1152,7 +1151,6 @@ mod tests {
                                 low: 0.5,
                                 close: 1.5,
                                 quote_volume: None,
-                                open_interest: None,
                                 volume: 1.0,
                             })
                             .collect();

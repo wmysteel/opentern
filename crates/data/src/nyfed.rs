@@ -97,7 +97,6 @@ pub fn bars(days: &[Day]) -> Vec<Bar> {
             low: d.rate,
             close: d.rate,
             quote_volume: None,
-            open_interest: None,
             volume: 0.0,
         })
         .collect()

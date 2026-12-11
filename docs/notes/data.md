@@ -803,14 +803,16 @@ workspace settings (`tq_user`), password in the keychain (`tqsdk-password`).
   belongs to the next trading day). TianQin dates a day or week at 00:00
   Beijing time (Monday for weeks); like every source's they're stamped at
   00:00 UTC of that date (`bar`). Months come from days: `choose_base` now
-  builds months from 1D when a source has none. **Open interest:**
-  `Bar::open_interest` (every source but TianQin leaves it None) is the
-  kline's `close_oi` (0 = unknown); a merged bar keeps the later one's
-  (`resample::merge`); Heikin Ashi passes it on, bricks don't. The bar
-  cache keeps it (`oi`; TianQin's bars saved before it went once:
-  `tq_open_interest`). The built-in Open Interest indicator plots it in a
-  pane. Pine has no `open_interest` variable and `_OI` symbols aren't
-  served yet.
+  builds months from 1D when a source has none. **Open interest** is a ticker of its own,
+  as main's perpetuals have it (`opentern_data::oi`, TradingView's way):
+  the symbol's id and `_OI` (`TQ:SHFE.rb2705_OI`, `TQ:KQ.m@SHFE.rb_OI`),
+  served by `Tq` from the same window's klines (`Ask::Bars`/`Watch` with
+  `oi`): each bar opens at `open_oi` and closes at `close_oi`, no volume.
+  The bundled Open Interest script asks for `syminfo.tickerid + "_OI"` on
+  `TQ:` symbols (the perpetual's elsewhere), so scripts can read it too.
+  (P4 first put it in a `Bar::open_interest` field with an indicator of
+  its own; dropped when main brought the tickers, Dec 2026: every new
+  `Bar` of main's would have needed the field.)
 - **Proxy:** `tqsdk-rs` makes its own connections (reqwest, yawc), not
   through `opentern_core::net`. With a proxy typed in Settings, `Tq::worker`
   (every way to TianQin goes through it: charts, quotes, the list, search,

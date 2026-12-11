@@ -166,7 +166,6 @@ pub(crate) fn parse_bars(v: &serde_json::Value, daily: bool, tz: &jiff::tz::Time
                 close: b["c"].as_f64()?,
                 // Average price × shares: the exact turnover.
                 quote_volume: b["vw"].as_f64().map(|vw| vw * b["v"].as_f64().unwrap_or(0.0)),
-                open_interest: None,
                 volume: b["v"].as_f64()?,
             })
         })
@@ -284,7 +283,6 @@ mod tests {
             low: 1.0,
             close: 1.0,
             quote_volume: None,
-            open_interest: None,
             volume: 1.0,
         };
         // Pages of 2 regular-hours bars each (the rest filtered out),

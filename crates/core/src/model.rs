@@ -16,10 +16,6 @@ pub struct Bar {
     /// Exact traded value in the quote currency; absent when not supplied.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub quote_volume: Option<f64>,
-    /// Open interest at the bar's close (futures: contracts held); absent
-    /// where the source has none.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub open_interest: Option<f64>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]

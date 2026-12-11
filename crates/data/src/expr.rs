@@ -363,7 +363,6 @@ pub fn combine_one(e: &Expr, row: &[Bar]) -> Option<Bar> {
         low: o.min(h).min(l).min(c),
         close: c,
         quote_volume: None,
-        open_interest: None,
         volume: 0.0,
     })
 }
@@ -442,7 +441,6 @@ fn combine_at(s: &Seg, row: &[Option<Bar>], time: i64) -> Option<Bar> {
         low: 0.0,
         close: 0.0,
         quote_volume: None,
-        open_interest: None,
         volume: 0.0,
     };
     let full: Vec<Bar> = row.iter().map(|b| b.unwrap_or(blank)).collect();
@@ -477,7 +475,6 @@ fn combine_segs(segs: &[Seg], legs: &[Vec<Bar>]) -> Vec<Bar> {
                         low: c,
                         close: c,
                         quote_volume: None,
-                        open_interest: None,
                         volume: 0.0,
                     })
                 }
@@ -679,7 +676,6 @@ impl Provider for ExprProvider {
                                         low: b.close,
                                         close: b.close,
                                         quote_volume: None,
-                                        open_interest: None,
                                         volume: 0.0,
                                     }
                                 }
@@ -748,7 +744,6 @@ mod tests {
                     low: c,
                     close: c,
                     quote_volume: None,
-                    open_interest: None,
                     volume: 1.0,
                 };
                 if !sink(Live::Bar(b)) {
@@ -849,7 +844,6 @@ mod tests {
             low: c,
             close: c,
             quote_volume: None,
-            open_interest: None,
             volume: 1.0,
         };
         let a = vec![flat(1, 10.0), flat(2, 11.0), flat(3, 12.0)];
@@ -879,7 +873,6 @@ mod tests {
                     low: c,
                     close: c,
                     quote_volume: None,
-                    open_interest: None,
                     volume: 1.0,
                 }
             })
@@ -892,7 +885,6 @@ mod tests {
                 low: 50.0,
                 close: 50.0,
                 quote_volume: None,
-                open_interest: None,
                 volume: 1.0,
             })
             .collect();
@@ -941,7 +933,6 @@ mod tests {
             low: l,
             close: c,
             quote_volume: None,
-            open_interest: None,
             volume: 5.0,
         }
     }

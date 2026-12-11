@@ -1657,7 +1657,6 @@ mod tests {
             low: 1.0,
             close: 1.0,
             quote_volume: None,
-            open_interest: None,
             volume: 1.0,
         };
         opentern_data::cache::Cache::open(&cache)

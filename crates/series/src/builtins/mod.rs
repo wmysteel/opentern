@@ -247,23 +247,10 @@ mod tests {
                     low: o.min(c) - 0.5 - (x * 0.9).cos().abs(),
                     close: c,
                     quote_volume: None,
-                    open_interest: Some(50_000.0 + (x * 0.05).sin() * 8_000.0),
                     volume: 1000.0 + (x * 0.5).sin().abs() * 500.0,
                 }
             })
             .collect()
-    }
-
-    #[test]
-    fn open_interest_is_the_bars_own_and_empty_without() {
-        let m = all().iter().find(|m| m.id == "open_interest").unwrap();
-        let mut b = bars(3);
-        b[1].open_interest = None;
-        let tf = Timeframe::parse("1h").unwrap();
-        let mut s = Instance::new(m, &m.default_inputs());
-        s.recompute(&b, &sessions(&b, tf, &jiff::tz::TimeZone::UTC), tf);
-        assert_eq!(s.out.plots[0][0], b[0].open_interest.unwrap());
-        assert!(s.out.plots[0][1].is_nan());
     }
 
     #[test]

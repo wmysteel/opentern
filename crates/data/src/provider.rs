@@ -777,7 +777,6 @@ mod paging_tests {
             low: 1.0,
             close: 1.0,
             quote_volume: None,
-            open_interest: None,
             volume: 0.0,
         }
     }
@@ -979,7 +978,6 @@ mod paging_at_once_tests {
             close: t as f64,
             volume: 1.0,
             quote_volume: None,
-            open_interest: None,
         }
     }
 
