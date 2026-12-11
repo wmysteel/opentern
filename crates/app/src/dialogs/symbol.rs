@@ -734,10 +734,18 @@ impl SymbolSearch {
                         } else {
                             rect.left() + 170.0
                         };
-                        let tick = crate::format::elide_to(&p, &ticker, &tf, desc_x - rect.left() - 48.0);
+                        // A Chinese future's main or next contract: its tag after the ticker.
+                        let tag = if opentern_core::contract_role(&sym.id).is_some() {
+                            26.0
+                        } else {
+                            0.0
+                        };
+                        let tick = crate::format::elide_to(&p, &ticker, &tf, desc_x - rect.left() - 48.0 - tag);
                         let hl = if formula_row { "" } else { words.as_str() };
                         let g = ui.fonts_mut(|f| f.layout_job(marked(&tick, hl, tf.clone(), t.text, t.accent)));
+                        let tick_right = rect.left() + 40.0 + g.size().x;
                         p.galley(pos2(rect.left() + 40.0, y - g.size().y / 2.0), g, t.text);
+                        crate::widgets::contract_tag(&p, t, tick_right + 5.0, y, &sym.id);
                         let desc = crate::format::elide_to(&p, &desc, &df, room - desc_x);
                         let g = ui.fonts_mut(|f| f.layout_job(marked(&desc, hl, df.clone(), t.text2, t.accent)));
                         p.galley(pos2(desc_x, y - g.size().y / 2.0), g, t.text2);

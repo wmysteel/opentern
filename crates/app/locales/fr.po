@@ -3568,6 +3568,9 @@ msgstr ""
 msgid "Main chart"
 msgstr "Graphique principal"
 
+msgid "Main|contract"
+msgstr ""
+
 msgid "Majority Rule"
 msgstr "Règle de la majorité"
 
@@ -4091,6 +4094,9 @@ msgstr "Prochain rééquilibrage {0} (1er avril et 1er octobre)."
 
 msgid "Next workspace"
 msgstr "Espace suivant"
+
+msgid "Next|contract"
+msgstr ""
 
 msgid "Nine languages besides English. It follows your system's; pick another in Settings → General → Language."
 msgstr "Neuf langues en plus de l'anglais. L'app suit celle du système ; choisissez-en une autre dans Paramètres → Général → Langue."

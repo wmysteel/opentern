@@ -94,7 +94,7 @@ impl App {
             let w = self.multi.windows[k].clone();
             let vp = ViewportId::from_hash_of(("chart-window", w.key));
             let title = self
-                .with_slot(i, |a| format!("{} · {}", a.chart.symbol.ticker(), a.chart.tf.label()))
+                .with_slot(i, |a| format!("{} · {}", a.chart.symbol.label(), a.chart.tf.label()))
                 .unwrap_or_default();
             let builder = builder(&w, title);
             let closed = ctx.show_viewport_immediate(vp, builder, |ui, _class| self.chart_window(ui, i, k, vp));

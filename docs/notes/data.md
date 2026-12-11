@@ -827,6 +827,17 @@ workspace settings (`tq_user`), password in the keychain (`tqsdk-password`).
   The daily bar closes at 15:00 (`session_times`); Friday night's prices
   are Monday's (`session_day`). The Calendar widget doesn't list China's
   futures yet.
+- **Names and roles:** `Symbol::label` gives China's futures their Chinese
+  name (螺纹指数) wherever the app names the chart's symbol (workspace pill,
+  top bar, legend, watermark, chart windows, watchlist rows); search keeps
+  ticker and name in their columns. **Main (主) and next (次) contracts**
+  (`opentern_core::contract_role`, set from each list by `tqsdk::roles`):
+  the main is what each `KQ.m@` follows (its `underlying_symbol`), the next
+  the product's contract with the most open interest at the last settlement
+  after it (`pre_open_interest`; TianQin has no "next" of its own). Their
+  tag (`widgets::contract_tag`: the main tinted in `warn`, the next
+  outlined) follows the name in watchlists, search and the legend. Checked
+  11 Dec 2026: rb2705 main, rb2703 next; IF2612 main, IF2703 next.
 - **Not Yahoo's:** `TQ` is in `hub::yahoo_routed`'s list of other
   sources, so no "Delayed 10 min" badge (that's Yahoo's futures).
 - **Quotes** (watchlists, search's rows): `hub::daily_quote` reads the

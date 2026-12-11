@@ -3568,6 +3568,9 @@ msgstr ""
 msgid "Main chart"
 msgstr "Huvuddiagrammet"
 
+msgid "Main|contract"
+msgstr ""
+
 msgid "Majority Rule"
 msgstr "Majoritetsregel"
 
@@ -4091,6 +4094,9 @@ msgstr "Nästa omviktning {0} (1 april och 1 oktober)."
 
 msgid "Next workspace"
 msgstr "Nästa arbetsyta"
+
+msgid "Next|contract"
+msgstr ""
 
 msgid "Nine languages besides English. It follows your system's; pick another in Settings → General → Language."
 msgstr "Nio språk utöver engelska. Appen följer systemets språk; välj ett annat i Inställningar → Allmänt → Språk."

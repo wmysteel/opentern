@@ -3568,6 +3568,9 @@ msgstr ""
 msgid "Main chart"
 msgstr "Hauptchart"
 
+msgid "Main|contract"
+msgstr ""
+
 msgid "Majority Rule"
 msgstr "Mehrheitsregel"
 
@@ -4091,6 +4094,9 @@ msgstr "Nächste Neugewichtung {0} (1. April und 1. Oktober)."
 
 msgid "Next workspace"
 msgstr "Nächster Arbeitsbereich"
+
+msgid "Next|contract"
+msgstr ""
 
 msgid "Nine languages besides English. It follows your system's; pick another in Settings → General → Language."
 msgstr "Neun Sprachen neben Englisch. Es folgt der Systemsprache; eine andere wählst du unter Einstellungen → Allgemein → Sprache."

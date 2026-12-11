@@ -346,10 +346,10 @@ impl App {
             } else {
                 &self.slots.first()?.as_ref()?.chart
             };
-            return Some((c.symbol.ticker().to_string(), c.tf.label()));
+            return Some((c.symbol.label().to_string(), c.tf.label()));
         }
         let c = self.ws.list.get(i)?.saved.as_ref()?.charts.first()?;
-        Some((c.symbol.ticker().to_string(), c.tf.label()))
+        Some((c.symbol.label().to_string(), c.tf.label()))
     }
 
     /// The shown workspace's charts take workspace 1's look (Chart

@@ -156,6 +156,7 @@ impl Tq {
         let (reply, list) = crossbeam_channel::bounded(1);
         self.ask(Ask::List { reply })?;
         let list = list.recv_timeout(LIST).map_err(|_| Error::Offline)??;
+        opentern_core::set_contract_roles(roles(&list));
         Ok(list
             .into_iter()
             .filter(|i| code(i.instrument_id.as_str()).is_some())
@@ -417,6 +418,32 @@ async fn list(api: &mut TqApi) -> Result<Vec<InstrumentInfo>> {
     infos(api, &symbols, LIST).await.map_err(error)
 }
 
+/// Each product's main contract (what its `KQ.m@` follows) and next
+/// contract (the most open interest at the last settlement after the main).
+fn roles(list: &[InstrumentInfo]) -> HashMap<String, opentern_core::ContractRole> {
+    use opentern_core::ContractRole;
+    use tqsdk_rs::InstrumentClass as C;
+    let id = |s: &tqsdk_rs::Symbol| format!("{EXCHANGE}:{}", s.as_str());
+    let mut out: HashMap<String, ContractRole> = list
+        .iter()
+        .filter(|i| i.ins_class == C::Cont)
+        .filter_map(|i| i.underlying_symbol.as_ref())
+        .map(|s| (id(s), ContractRole::Main))
+        .collect();
+    let mut next: HashMap<String, (f64, String)> = HashMap::new();
+    for i in list.iter().filter(|i| i.ins_class == C::Future) {
+        let (key, oi) = (id(&i.instrument_id), i.pre_open_interest.unwrap_or(0.0));
+        let Some(product) = opentern_core::calendar::china_product(i.instrument_id.as_str()) else {
+            continue;
+        };
+        if oi > 0.0 && !out.contains_key(&key) && next.get(&product).is_none_or(|(best, _)| oi > *best) {
+            next.insert(product, (oi, key));
+        }
+    }
+    out.extend(next.into_values().map(|(_, key)| (key, ContractRole::Next)));
+    out
+}
+
 /// A quote's latest price and previous settlement, once both are in.
 fn price(q: &LiveRef<Quote>) -> Option<(f64, f64)> {
     q.with(|q| {
@@ -654,6 +681,20 @@ mod tests {
                 .map(|s| (&s.id, &s.description))
         );
         assert!(named("TQ:KQ.m@SHFE.rb").is_some_and(|n| !n.is_empty()));
+        for id in [
+            "TQ:KQ.m@SHFE.rb",
+            "TQ:KQ.m@SHFE.au",
+            "TQ:KQ.m@CZCE.SR",
+            "TQ:KQ.m@CFFEX.IF",
+        ] {
+            let product = opentern_core::calendar::china_product(id).unwrap();
+            let roles: Vec<_> = list
+                .iter()
+                .filter(|s| opentern_core::calendar::china_product(s.ticker()).as_deref() == Some(product.as_str()))
+                .filter_map(|s| Some((s.id.clone(), opentern_core::contract_role(&s.id)?)))
+                .collect();
+            println!("roles {product}: {roles:?}");
+        }
         // Each product's night session, as TianQin gave it.
         for id in [
             "TQ:KQ.m@SHFE.au",

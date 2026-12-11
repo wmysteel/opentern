@@ -3568,6 +3568,9 @@ msgstr ""
 msgid "Main chart"
 msgstr "Gráfico principal"
 
+msgid "Main|contract"
+msgstr ""
+
 msgid "Majority Rule"
 msgstr "Regra da maioria"
 
@@ -4091,6 +4094,9 @@ msgstr "Próximo rebalanceamento {0} (1º de abril e 1º de outubro)."
 
 msgid "Next workspace"
 msgstr "Próximo espaço"
+
+msgid "Next|contract"
+msgstr ""
 
 msgid "Nine languages besides English. It follows your system's; pick another in Settings → General → Language."
 msgstr "Nove idiomas além do inglês. Ele segue o do sistema; escolha outro em Configurações → Geral → Idioma."

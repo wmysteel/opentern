@@ -3568,6 +3568,9 @@ msgstr ""
 msgid "Main chart"
 msgstr "主图"
 
+msgid "Main|contract"
+msgstr "主"
+
 msgid "Majority Rule"
 msgstr "多数规则"
 
@@ -4091,6 +4094,9 @@ msgstr "下次再平衡 {0}（4 月 1 日和 10 月 1 日）。"
 
 msgid "Next workspace"
 msgstr "下一个工作区"
+
+msgid "Next|contract"
+msgstr "次"
 
 msgid "Nine languages besides English. It follows your system's; pick another in Settings → General → Language."
 msgstr "除英语外新增九种语言。默认跟随系统语言，可在设置 → 常规 → 语言中更改。"
