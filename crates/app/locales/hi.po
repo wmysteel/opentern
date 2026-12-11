@@ -298,6 +298,9 @@ msgstr "खाता"
 msgid "Account ID"
 msgstr "खाता आईडी"
 
+msgid "Account name"
+msgstr ""
+
 msgid "Account settings"
 msgstr "खाता सेटिंग्स"
 
@@ -348,6 +351,10 @@ msgstr "वॉचलिस्ट में जोड़ें"
 
 msgid "Add to watchlist (Shift+Enter)"
 msgstr "वॉचलिस्ट में जोड़ें (Shift+Enter)"
+
+#, message
+msgid "Add your TianQin account in Settings → Data providers to see TianQin prices."
+msgstr ""
 
 #, message
 msgid "Add {0}"
@@ -4980,6 +4987,9 @@ msgstr "भाव और पोज़िशन का आकार"
 msgid "Prices are asked for every 5 minutes while a market is closed, and Opentern backs off when Yahoo limits requests."
 msgstr "बाज़ार बंद रहने पर भाव हर 5 मिनट में माँगे जाते हैं, और Yahoo के अनुरोध सीमित करने पर Opentern रुककर चलता है।"
 
+msgid "Prices from China's futures exchanges with a TianQin account (a free one is enough): sign up at shinnytech.com. Use symbols like TQ:SHFE.rb2505, TQ:KQ.m@SHFE.rb (main) or TQ:KQ.i@SHFE.rb (index)."
+msgstr ""
+
 msgid "Prices since {0}"
 msgstr "{0} से भाव"
 
@@ -6725,6 +6735,20 @@ msgid "Thursday"
 msgstr "गुरुवार"
 
 #, message
+msgid "TianQin can't use a proxy. Clear the proxy in Settings → General to see TianQin prices."
+msgstr ""
+
+#, message
+msgid "TianQin couldn't start."
+msgstr ""
+
+msgid "TianQin refused the account name or password. Check them and save again."
+msgstr ""
+
+msgid "TianQin · China futures"
+msgstr ""
+
+#, message
 msgid "Tick members of {0}"
 msgstr "{0} के सदस्य चुनें"
 
@@ -7562,6 +7586,10 @@ msgstr "हाँ, रीसेट करें"
 msgid "Your Fib levels and drawing templates"
 msgstr "आपके Fib स्तर और ड्रॉइंग टेम्पलेट"
 
+#, message
+msgid "Your TianQin account has no access to this symbol."
+msgstr ""
+
 msgid "Your address"
 msgstr "आपका पता"
 
@@ -7808,6 +7836,10 @@ msgstr "{0} में आज़माने के लिए मान नही
 #, message
 msgid "{0} has unsaved changes: close again to discard them."
 msgstr "{0} में बिना सहेजे बदलाव हैं: छोड़ने के लिए फिर बंद करें।"
+
+#, message
+msgid "{0} isn't a TianQin symbol."
+msgstr ""
 
 msgid "{0} isn't installed"
 msgstr "{0} इंस्टॉल नहीं है"

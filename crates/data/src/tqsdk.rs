@@ -1,0 +1,536 @@
+//! TianQin (天勤, Shinnytech): China's futures exchanges through
+//! `tqsdk-rs`, with the user's own TianQin account (a free one is enough).
+//!
+//! Symbols are `TQ:` and TianQin's own code: `TQ:SHFE.rb2505` (a contract),
+//! `TQ:KQ.m@SHFE.rb` (the main contract, rolled by TianQin) and
+//! `TQ:KQ.i@SHFE.rb` (TianQin's weighted index of the product). `code` puts
+//! a typed or saved code in TianQin's case (search uppercases what's typed).
+//!
+//! `tqsdk-rs` connects on its own (its own HTTP and websocket, not
+//! `opentern_core::net`), so it can't use a proxy set in Settings: with one
+//! set, the hub offers no TianQin prices and says why.
+//!
+//! A free account can't download history (TianQin closes the connection on
+//! `load_klines`), only keep windows of the latest bars, at most `WIDTH`
+//! each: that's all the history a chart gets. One thread (`serve`) owns the
+//! connection (TianQin limits them per account) and every window, one per
+//! symbol and interval, kept open for its live bars. Every interval up to a
+//! day comes from TianQin as it is (it builds bars of any length, night
+//! sessions in the next trading day's daily bar); weeks and months are
+//! built from the days.
+
+use crate::provider::{self, Error, KEY_REFUSED, Live, Provider, Result};
+use crossbeam_channel::{Receiver, RecvTimeoutError, Sender, TryRecvError};
+use opentern_core::{AssetKind, Bar, Symbol, Timeframe};
+use std::collections::HashMap;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+use tqsdk_rs::{Access, AuthSource, ConnectOptions, InstrumentInfo, Kline, Readiness, SecretString, SeriesRef, TqApi};
+
+/// The exchange prefix of TianQin's symbols.
+pub const EXCHANGE: &str = "TQ";
+
+/// What a chart says while a proxy is set (`tqsdk-rs` can't use one).
+pub const NO_PROXY: &str = "TianQin can't use a proxy. Clear the proxy in Settings → General to see TianQin prices.";
+
+/// What a chart says without a TianQin account.
+pub const NO_ACCOUNT: &str = "Add your TianQin account in Settings → Data providers to see TianQin prices.";
+
+/// What a chart says for a symbol the account may not see.
+pub const NO_ACCESS: &str = "Your TianQin account has no access to this symbol.";
+
+const CONNECT: Duration = Duration::from_secs(20);
+/// Waiting for a window's bars.
+const LOAD: Duration = Duration::from_secs(60);
+/// The most bars a window holds (`tqsdk-rs`'s own limit).
+const WIDTH: usize = 10_000;
+/// How long the connection's thread waits for news before looking for asks.
+const TICK: Duration = Duration::from_millis(200);
+
+/// A window's last two bars: the one that just closed, the forming one.
+type Update = (Option<Bar>, Bar);
+/// Where a window's bars go.
+type Reply = Sender<Result<Vec<Bar>>>;
+
+/// What the connection's thread is asked for.
+enum Ask {
+    /// A window's bars, once TianQin has sent them.
+    Bars {
+        symbol: tqsdk_rs::Symbol,
+        duration: Duration,
+        reply: Reply,
+    },
+    /// A window's last two bars (the one that just closed, the forming one)
+    /// at every update, until the receiver goes.
+    Watch {
+        symbol: tqsdk_rs::Symbol,
+        duration: Duration,
+        tx: Sender<Update>,
+    },
+    /// TianQin's details of a symbol.
+    Info {
+        symbol: tqsdk_rs::Symbol,
+        reply: Sender<Option<InstrumentInfo>>,
+    },
+}
+
+/// The connection's thread, with the account it logged in with.
+static WORKER: Mutex<Option<(String, String, Sender<Ask>)>> = Mutex::new(None);
+
+pub struct Tq {
+    user: String,
+    password: String,
+}
+
+impl Tq {
+    pub fn new(user: &str, password: &str) -> Tq {
+        Tq {
+            user: user.into(),
+            password: password.into(),
+        }
+    }
+
+    /// The connection's thread for this account, logging in (again) when
+    /// there's none, it ended, or the account changed.
+    fn worker(&self, fresh: bool) -> Result<Sender<Ask>> {
+        let mut worker = WORKER.lock().unwrap_or_else(|e| e.into_inner());
+        if !fresh
+            && let Some((u, p, tx)) = worker.as_ref()
+            && *u == self.user
+            && *p == self.password
+        {
+            return Ok(tx.clone());
+        }
+        let tx = start(&self.user, &self.password)?;
+        *worker = Some((self.user.clone(), self.password.clone(), tx.clone()));
+        Ok(tx)
+    }
+
+    /// Hands `ask` to the connection's thread (a new one if it ended).
+    fn ask(&self, ask: Ask) -> Result<()> {
+        match self.worker(false)?.send(ask) {
+            Ok(()) => Ok(()),
+            Err(e) => self.worker(true)?.send(e.0).map_err(|_| Error::Offline),
+        }
+    }
+
+    /// Logs in once: Settings' key check.
+    pub fn check(&self) -> Result<()> {
+        self.worker(false).map(drop)
+    }
+
+    /// The symbol for a typed code, with TianQin's name and price step;
+    /// None when TianQin doesn't know it.
+    pub fn lookup(&self, typed: &str) -> Option<Symbol> {
+        let code = code(typed)?;
+        let (reply, info) = crossbeam_channel::bounded(1);
+        let symbol = tqsdk_rs::Symbol::new(code.clone()).ok()?;
+        self.ask(Ask::Info { symbol, reply }).ok()?;
+        let info = info.recv_timeout(CONNECT).ok()??;
+        Some(Symbol {
+            id: format!("{EXCHANGE}:{code}"),
+            description: info.instrument_name,
+            kind: AssetKind::Futures,
+            currency: "CNY".into(),
+            tick_size: info.price_tick.filter(|t| *t > 0.0).unwrap_or(1.0),
+            min_qty: 1.0,
+            timezone: "Asia/Shanghai".into(),
+        })
+    }
+
+    /// Every bar of the symbol's window, oldest first.
+    fn bars(&self, sym: &Symbol, tf: Timeframe) -> Result<Vec<Bar>> {
+        let (reply, bars) = crossbeam_channel::bounded(1);
+        self.ask(Ask::Bars {
+            symbol: symbol(sym)?,
+            duration: duration(tf)?,
+            reply,
+        })?;
+        let bars = bars.recv_timeout(LOAD).map_err(|_| Error::Offline)??;
+        provider::mark_ok();
+        Ok(bars)
+    }
+}
+
+impl Provider for Tq {
+    fn natives(&self) -> Vec<Timeframe> {
+        [
+            "5s", "15s", "30s", "1m", "3m", "5m", "15m", "30m", "45m", "1h", "2h", "3h", "4h", "1D", "1W",
+        ]
+        .iter()
+        .filter_map(|s| Timeframe::parse(s))
+        .collect()
+    }
+
+    fn latest(&self, sym: &Symbol, tf: Timeframe, n: usize) -> Result<Vec<Bar>> {
+        let mut bars = self.bars(sym, tf)?;
+        bars.drain(..bars.len().saturating_sub(n));
+        Ok(bars)
+    }
+
+    fn since(&self, sym: &Symbol, tf: Timeframe, start: i64) -> Result<Vec<Bar>> {
+        let mut bars = self.bars(sym, tf)?;
+        bars.retain(|b| b.time >= start);
+        Ok(bars)
+    }
+
+    fn before(&self, sym: &Symbol, tf: Timeframe, end: i64, n: usize) -> Result<Vec<Bar>> {
+        // Nothing before the window's first bar: the history ends there.
+        let mut bars = self.bars(sym, tf)?;
+        bars.retain(|b| b.time < end);
+        bars.drain(..bars.len().saturating_sub(n));
+        Ok(bars)
+    }
+
+    fn stream(&self, sym: &Symbol, tf: Timeframe, sink: &mut dyn FnMut(Live) -> bool) -> Result<()> {
+        let (tx, rx) = crossbeam_channel::unbounded();
+        self.ask(Ask::Watch {
+            symbol: symbol(sym)?,
+            duration: duration(tf)?,
+            tx,
+        })?;
+        let mut last = i64::MIN;
+        loop {
+            let live = match rx.recv_timeout(Duration::from_secs(1)) {
+                Ok((closed, forming)) => {
+                    provider::mark_ok();
+                    // A new bar: first the one that just closed, in full.
+                    if forming.time > last
+                        && last != i64::MIN
+                        && let Some(c) = closed
+                        && !sink(Live::Bar(c))
+                    {
+                        return Ok(());
+                    }
+                    last = forming.time;
+                    Live::Bar(forming)
+                }
+                Err(RecvTimeoutError::Timeout) => Live::Idle,
+                Err(RecvTimeoutError::Disconnected) => return Err(Error::Offline),
+            };
+            if !sink(live) {
+                return Ok(());
+            }
+        }
+    }
+}
+
+/// Logs in on a new thread that then serves asks; waits for the login.
+fn start(user: &str, password: &str) -> Result<Sender<Ask>> {
+    let access = Access::UserPassword {
+        user: user.into(),
+        password: SecretString::new(password.to_string()),
+    };
+    let mut options = ConnectOptions::new(AuthSource::Login(access));
+    options.connect_timeout = CONNECT;
+    let (tx, asks) = crossbeam_channel::unbounded();
+    let (done, login) = crossbeam_channel::bounded(1);
+    std::thread::Builder::new()
+        .name("tqsdk".into())
+        .spawn(move || {
+            let Ok(rt) = tokio::runtime::Builder::new_current_thread().enable_all().build() else {
+                let _ = done.send(Err(Error::Down("TianQin couldn't start.".into())));
+                return;
+            };
+            rt.block_on(async move {
+                let api = match tokio::time::timeout(CONNECT, TqApi::connect(options, Vec::new())).await {
+                    Ok(Ok(api)) => api,
+                    Ok(Err(e)) => {
+                        let _ = done.send(Err(error(e)));
+                        return;
+                    }
+                    Err(_) => {
+                        let _ = done.send(Err(Error::Offline));
+                        return;
+                    }
+                };
+                let _ = done.send(Ok(()));
+                serve(api, asks).await;
+            });
+        })
+        .map_err(|_| Error::Down("TianQin couldn't start.".into()))?;
+    login
+        .recv_timeout(CONNECT + Duration::from_secs(5))
+        .map_err(|_| Error::Offline)??;
+    provider::mark_ok();
+    Ok(tx)
+}
+
+/// The connection's loop: takes asks, answers windows once TianQin has
+/// sent them, and passes on every live update. Ends when the connection
+/// fails (callers then see their channels close) or nobody can ask anymore.
+async fn serve(mut api: TqApi, asks: Receiver<Ask>) {
+    let mut windows: HashMap<(String, Duration), SeriesRef<Kline>> = HashMap::new();
+    let mut waiting: Vec<(SeriesRef<Kline>, Reply)> = Vec::new();
+    let mut watches: Vec<(SeriesRef<Kline>, Sender<Update>)> = Vec::new();
+    loop {
+        loop {
+            match asks.try_recv() {
+                Ok(Ask::Bars {
+                    symbol,
+                    duration,
+                    reply,
+                }) => match window(&mut api, &mut windows, symbol, duration) {
+                    Ok(w) => waiting.push((w, reply)),
+                    Err(e) => {
+                        let _ = reply.send(Err(error(e)));
+                    }
+                },
+                Ok(Ask::Watch { symbol, duration, tx }) => {
+                    // A window that can't open drops `tx`: the stream ends.
+                    if let Ok(w) = window(&mut api, &mut windows, symbol, duration) {
+                        watches.push((w, tx));
+                    }
+                }
+                Ok(Ask::Info { symbol, reply }) => {
+                    // The details land in the quote at the next update.
+                    let info = match tokio::time::timeout(CONNECT, api.query_symbol_info(std::slice::from_ref(&symbol)))
+                        .await
+                    {
+                        Ok(Ok(_)) => {
+                            let _ = api.wait_update(Some(Instant::now() + TICK)).await;
+                            api.query_symbol_info(&[symbol]).await.ok()
+                        }
+                        _ => None,
+                    };
+                    let _ = reply.send(info.and_then(|v| v.into_iter().next()));
+                }
+                Err(TryRecvError::Empty) => break,
+                Err(TryRecvError::Disconnected) => {
+                    let _ = api.close().await;
+                    return;
+                }
+            }
+        }
+        waiting.retain(|(w, reply)| match api.component().series_readiness(w) {
+            Ok(Readiness::Pending) => true,
+            Ok(Readiness::Ready) => {
+                let _ = reply.send(Ok(rows(w)));
+                false
+            }
+            Err(e) => {
+                let _ = reply.send(Err(error(e)));
+                false
+            }
+        });
+        let Ok(pulse) = api.wait_update(Some(Instant::now() + TICK)).await else {
+            return;
+        };
+        // A stream that ended is dropped at its window's next update.
+        watches.retain(|(w, tx)| match pulse.series_change(w).and_then(|_| last_two(w)) {
+            Some(update) => tx.send(update).is_ok(),
+            None => true,
+        });
+    }
+}
+
+/// The symbol's window of `WIDTH` bars at `duration`, opened once.
+fn window(
+    api: &mut TqApi,
+    windows: &mut HashMap<(String, Duration), SeriesRef<Kline>>,
+    symbol: tqsdk_rs::Symbol,
+    duration: Duration,
+) -> tqsdk_rs::Result<SeriesRef<Kline>> {
+    let key = (symbol.as_str().to_string(), duration);
+    if let Some(w) = windows.get(&key) {
+        return Ok(w.clone());
+    }
+    let w = api.get_kline_serial(symbol, duration, WIDTH)?;
+    windows.insert(key, w.clone());
+    Ok(w)
+}
+
+/// Whether the window's bars are days or weeks (dated, not timed).
+fn daily(w: &SeriesRef<Kline>) -> bool {
+    w.key().duration_ns >= 86_400_000_000_000
+}
+
+fn rows(w: &SeriesRef<Kline>) -> Vec<Bar> {
+    let daily = daily(w);
+    w.with_columns(|v| {
+        (0..v.len())
+            .filter_map(|i| v.row(i))
+            .filter_map(|k| bar(&k, daily))
+            .collect()
+    })
+    .unwrap_or_default()
+}
+
+fn last_two(w: &SeriesRef<Kline>) -> Option<Update> {
+    let daily = daily(w);
+    w.with_columns(|v| {
+        let n = v.len();
+        let forming = bar(&v.row(n.checked_sub(1)?)?, daily)?;
+        let closed = n.checked_sub(2).and_then(|i| v.row(i)).and_then(|k| bar(&k, daily));
+        Some((closed, forming))
+    })
+    .ok()
+    .flatten()
+}
+
+fn error(e: tqsdk_rs::Error) -> Error {
+    use tqsdk_rs::Error as E;
+    match e {
+        E::Authentication(_) => Error::Bad(KEY_REFUSED.into()),
+        E::PermissionDenied { .. } => Error::Bad(NO_ACCESS.into()),
+        E::Connection(_) | E::Timeout(_) | E::Closed => Error::Offline,
+        e => Error::Down(e.to_string()),
+    }
+}
+
+/// TianQin's code for a typed or saved one, in TianQin's case: SHFE, DCE,
+/// INE and GFEX products are lower case, CZCE and CFFEX upper case
+/// (`SHFE.RB2505` → `SHFE.rb2505`, `kq.m@czce.sr` → `KQ.m@CZCE.SR`).
+/// None for anything but a futures exchange's code.
+pub fn code(typed: &str) -> Option<String> {
+    let typed = typed.trim();
+    let (prefix, rest) = match typed.split_once('@') {
+        Some((p, r)) => match p.to_ascii_lowercase().as_str() {
+            "kq.m" => ("KQ.m@", r),
+            "kq.i" => ("KQ.i@", r),
+            _ => return None,
+        },
+        None => ("", typed),
+    };
+    let (ex, c) = rest.split_once('.')?;
+    let ex = ex.to_ascii_uppercase();
+    if c.is_empty() || !c.chars().all(|ch| ch.is_ascii_alphanumeric() || ch == '-') {
+        return None;
+    }
+    let c = match ex.as_str() {
+        "SHFE" | "DCE" | "INE" | "GFEX" => {
+            // The product's letters only: an option's C or P stays.
+            let n = c.find(|ch: char| !ch.is_ascii_alphabetic()).unwrap_or(c.len());
+            format!("{}{}", c[..n].to_ascii_lowercase(), &c[n..])
+        }
+        "CZCE" | "CFFEX" => c.to_ascii_uppercase(),
+        _ => return None,
+    };
+    Some(format!("{prefix}{ex}.{c}"))
+}
+
+fn symbol(sym: &Symbol) -> Result<tqsdk_rs::Symbol> {
+    code(sym.ticker())
+        .and_then(|c| tqsdk_rs::Symbol::new(c).ok())
+        .ok_or_else(|| Error::Bad(format!("{} isn't a TianQin symbol.", sym.ticker())))
+}
+
+fn duration(tf: Timeframe) -> Result<Duration> {
+    tf.millis()
+        .map(|ms| Duration::from_millis(ms as u64))
+        .ok_or_else(|| Error::Bad(format!("{} bars aren't available for this symbol.", tf.label())))
+}
+
+/// A kline as a bar. TianQin dates a day or week at 00:00 Beijing time of
+/// its trading day (Monday for a week); like every source's, it's stamped
+/// at 00:00 UTC of that date.
+fn bar(k: &Kline, daily: bool) -> Option<Bar> {
+    let ok = [k.open, k.high, k.low, k.close].iter().all(|v| v.is_finite());
+    let t = k.datetime_ns / 1_000_000;
+    let time = if daily {
+        let tz = jiff::tz::TimeZone::get("Asia/Shanghai").unwrap_or(jiff::tz::TimeZone::UTC);
+        crate::resample::to_utc_midnight(t, &tz)
+    } else {
+        t
+    };
+    (ok && k.datetime_ns > 0).then_some(Bar {
+        time,
+        open: k.open,
+        high: k.high,
+        low: k.low,
+        close: k.close,
+        volume: k.volume as f64,
+        quote_volume: None,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn codes_take_tianqins_case() {
+        assert_eq!(code("SHFE.RB2505").as_deref(), Some("SHFE.rb2505"));
+        assert_eq!(code("dce.m2509").as_deref(), Some("DCE.m2509"));
+        assert_eq!(code("czce.sr509").as_deref(), Some("CZCE.SR509"));
+        assert_eq!(code("CFFEX.if2506").as_deref(), Some("CFFEX.IF2506"));
+        assert_eq!(code("KQ.M@SHFE.RB").as_deref(), Some("KQ.m@SHFE.rb"));
+        assert_eq!(code("kq.i@gfex.SI").as_deref(), Some("KQ.i@GFEX.si"));
+        assert_eq!(code("SHFE.CU2505C70000").as_deref(), Some("SHFE.cu2505C70000"));
+        assert_eq!(code("DCE.M2505-C-3000").as_deref(), Some("DCE.m2505-C-3000"));
+    }
+
+    #[test]
+    fn other_codes_are_not_tianqins() {
+        for s in [
+            "SSE.600000",
+            "RB2505",
+            "KQ.x@SHFE.rb",
+            "SHFE.",
+            "SHFE.rb 2505",
+            "SHFE.rb/hc",
+        ] {
+            assert_eq!(code(s), None, "{s}");
+        }
+    }
+
+    #[test]
+    fn bars_come_from_klines() {
+        let k = Kline {
+            id: 0,
+            datetime_ns: 1_735_693_200_000_000_000,
+            open: 3500.0,
+            high: 3510.0,
+            low: 3495.0,
+            close: 3505.0,
+            volume: 1200,
+            open_oi: 0.0,
+            close_oi: 0.0,
+        };
+        let b = bar(&k, false).unwrap();
+        assert_eq!((b.time, b.close, b.volume), (1_735_693_200_000, 3505.0, 1200.0));
+        assert!(bar(&Kline { open: f64::NAN, ..k }, false).is_none());
+        // 11 Dec 2026's daily bar, 00:00 Beijing time: 11 Dec at 00:00 UTC.
+        let day = Kline {
+            datetime_ns: 1_796_918_400_000_000_000,
+            ..k
+        };
+        assert_eq!(bar(&day, true).unwrap().time, 1_796_947_200_000);
+    }
+
+    /// A real account (`TQ_AUTH_USER`, `TQ_AUTH_PASS`): lookup, the latest
+    /// bars at three intervals and up to 30 s of live bars (none outside
+    /// trading hours).
+    #[test]
+    #[ignore]
+    fn a_real_account() {
+        let (Ok(user), Ok(password)) = (std::env::var("TQ_AUTH_USER"), std::env::var("TQ_AUTH_PASS")) else {
+            return;
+        };
+        let tq = Tq::new(&user, &password);
+        let sym = tq.lookup("kq.m@shfe.rb").expect("lookup");
+        println!("{} {} tick {}", sym.id, sym.description, sym.tick_size);
+        for tf in ["1m", "1h", "1D", "1W"] {
+            let tf = Timeframe::parse(tf).unwrap();
+            let bars = tq.latest(&sym, tf, WIDTH).expect("latest");
+            let (first, last) = (bars.first().expect("bars"), bars.last().expect("bars"));
+            println!(
+                "{}: {} bars, {} to {} (last close {})",
+                tf.label(),
+                bars.len(),
+                first.time,
+                last.time,
+                last.close
+            );
+            assert!(tq.before(&sym, tf, first.time, 500).expect("before").is_empty());
+        }
+        let until = Instant::now() + Duration::from_secs(30);
+        tq.stream(&sym, Timeframe::parse("1m").unwrap(), &mut |l| {
+            if let Live::Bar(b) = l {
+                println!("live {} {}", b.time, b.close);
+            }
+            Instant::now() < until
+        })
+        .expect("stream");
+    }
+}

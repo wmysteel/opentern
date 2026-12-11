@@ -298,6 +298,9 @@ msgstr ""
 msgid "Account ID"
 msgstr ""
 
+msgid "Account name"
+msgstr ""
+
 msgid "Account settings"
 msgstr ""
 
@@ -347,6 +350,10 @@ msgid "Add to watchlist"
 msgstr ""
 
 msgid "Add to watchlist (Shift+Enter)"
+msgstr ""
+
+#, message
+msgid "Add your TianQin account in Settings → Data providers to see TianQin prices."
 msgstr ""
 
 #, message
@@ -4980,6 +4987,9 @@ msgstr ""
 msgid "Prices are asked for every 5 minutes while a market is closed, and Opentern backs off when Yahoo limits requests."
 msgstr ""
 
+msgid "Prices from China's futures exchanges with a TianQin account (a free one is enough): sign up at shinnytech.com. Use symbols like TQ:SHFE.rb2505, TQ:KQ.m@SHFE.rb (main) or TQ:KQ.i@SHFE.rb (index)."
+msgstr ""
+
 msgid "Prices since {0}"
 msgstr ""
 
@@ -6725,6 +6735,20 @@ msgid "Thursday"
 msgstr ""
 
 #, message
+msgid "TianQin can't use a proxy. Clear the proxy in Settings → General to see TianQin prices."
+msgstr ""
+
+#, message
+msgid "TianQin couldn't start."
+msgstr ""
+
+msgid "TianQin refused the account name or password. Check them and save again."
+msgstr ""
+
+msgid "TianQin · China futures"
+msgstr ""
+
+#, message
 msgid "Tick members of {0}"
 msgstr ""
 
@@ -7562,6 +7586,10 @@ msgstr ""
 msgid "Your Fib levels and drawing templates"
 msgstr ""
 
+#, message
+msgid "Your TianQin account has no access to this symbol."
+msgstr ""
+
 msgid "Your address"
 msgstr ""
 
@@ -7807,6 +7835,10 @@ msgstr ""
 
 #, message
 msgid "{0} has unsaved changes: close again to discard them."
+msgstr ""
+
+#, message
+msgid "{0} isn't a TianQin symbol."
 msgstr ""
 
 msgid "{0} isn't installed"

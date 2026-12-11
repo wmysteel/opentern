@@ -298,6 +298,9 @@ msgstr "Konto"
 msgid "Account ID"
 msgstr "Konto-ID"
 
+msgid "Account name"
+msgstr ""
+
 msgid "Account settings"
 msgstr "Kontoeinstellungen"
 
@@ -348,6 +351,10 @@ msgstr "Zur Watchlist hinzufügen"
 
 msgid "Add to watchlist (Shift+Enter)"
 msgstr "Zur Watchlist hinzufügen (Umschalt+Enter)"
+
+#, message
+msgid "Add your TianQin account in Settings → Data providers to see TianQin prices."
+msgstr ""
 
 #, message
 msgid "Add {0}"
@@ -4980,6 +4987,9 @@ msgstr "Preise und Positionsgröße"
 msgid "Prices are asked for every 5 minutes while a market is closed, and Opentern backs off when Yahoo limits requests."
 msgstr "Bei geschlossenem Markt werden Kurse alle 5 Minuten abgefragt, und Opentern hält sich zurück, wenn Yahoo Anfragen begrenzt."
 
+msgid "Prices from China's futures exchanges with a TianQin account (a free one is enough): sign up at shinnytech.com. Use symbols like TQ:SHFE.rb2505, TQ:KQ.m@SHFE.rb (main) or TQ:KQ.i@SHFE.rb (index)."
+msgstr ""
+
 msgid "Prices since {0}"
 msgstr "Kurse seit {0}"
 
@@ -6725,6 +6735,20 @@ msgid "Thursday"
 msgstr "Donnerstag"
 
 #, message
+msgid "TianQin can't use a proxy. Clear the proxy in Settings → General to see TianQin prices."
+msgstr ""
+
+#, message
+msgid "TianQin couldn't start."
+msgstr ""
+
+msgid "TianQin refused the account name or password. Check them and save again."
+msgstr ""
+
+msgid "TianQin · China futures"
+msgstr ""
+
+#, message
 msgid "Tick members of {0}"
 msgstr "Mitglieder von {0} ankreuzen"
 
@@ -7562,6 +7586,10 @@ msgstr "Ja, zurücksetzen"
 msgid "Your Fib levels and drawing templates"
 msgstr "Eigene Fib-Niveaus und Zeichnungsvorlagen"
 
+#, message
+msgid "Your TianQin account has no access to this symbol."
+msgstr ""
+
 msgid "Your address"
 msgstr "Deine Adresse"
 
@@ -7808,6 +7836,10 @@ msgstr "{0} hat keine Werte zum Probieren."
 #, message
 msgid "{0} has unsaved changes: close again to discard them."
 msgstr "{0} hat ungespeicherte Änderungen: Noch einmal schließen verwirft sie."
+
+#, message
+msgid "{0} isn't a TianQin symbol."
+msgstr ""
 
 msgid "{0} isn't installed"
 msgstr "{0} ist nicht installiert"
