@@ -104,6 +104,7 @@ pub(crate) fn syminfo_of(s: &opentern_core::Symbol) -> opentern_script::SymInfo 
         currency: s.currency.clone(),
         kind: kind_name(s.kind).into(),
         min_qty: s.min_qty,
+        point_value: opentern_core::point_value(&s.id),
         timezone: s.timezone.clone(),
     }
 }
@@ -117,6 +118,7 @@ pub(crate) fn env_of(s: &opentern_core::Symbol) -> Env {
         currency: s.currency.clone(),
         kind: kind_name(s.kind).into(),
         min_qty: s.min_qty,
+        point_value: opentern_core::point_value(&s.id),
         timezone: s.timezone.clone(),
         libraries: Vec::new(),
         feeds: Default::default(),
@@ -198,10 +200,11 @@ impl App {
         let mut h = std::collections::hash_map::DefaultHasher::new();
         env.libraries.hash(&mut h);
         format!(
-            "{}|{}|{}|{}|{}|{:x}",
+            "{}|{}|{}|{}|{}|{}|{:x}",
             env.tickerid,
             env.mintick,
             env.min_qty,
+            env.point_value,
             env.currency,
             env.timezone,
             h.finish()

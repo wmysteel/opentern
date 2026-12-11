@@ -106,8 +106,8 @@ a `qty` of 0 orders nothing.
 
 `color.red`, `color.blue` and the rest of TradingView's palette, `color.new(c,
 transparency)` and `color.rgb(r, g, b, transparency)`. Colours are strings like
-`"#2962FF"` or `"#2962FF80"`. `syminfo.ticker`, `tickerid`, `mintick`, `currency`,
-`type` and `timezone`.
+`"#2962FF"` or `"#2962FF80"`. `syminfo.ticker`, `tickerid`, `mintick`, `pointvalue`
+(a future's multiplier, 1 elsewhere), `currency`, `type` and `timezone`.
 
 ## Examples
 

@@ -2306,6 +2306,7 @@ impl Cx {
             currency: self.env.currency.clone(),
             kind: self.env.kind.clone(),
             min_qty: self.env.min_qty,
+            point_value: self.env.point_value,
             timezone: self.env.timezone.clone(),
             libraries: Vec::new(),
             feeds: Default::default(),

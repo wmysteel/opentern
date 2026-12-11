@@ -231,6 +231,9 @@ pub struct Env {
     /// `syminfo.mincontract`, the lot step; 0 = by `kind` (see
     /// `opentern_engine::min_qty_for`).
     pub min_qty: f64,
+    /// `syminfo.pointvalue`: what a point of price is worth per contract
+    /// (a future's multiplier); 1 elsewhere.
+    pub point_value: f64,
     /// The exchange's timezone (IANA name).
     pub timezone: String,
     /// Libraries `import` can use: (title, source), from the user's
@@ -277,6 +280,7 @@ impl Default for Env {
             currency: "USD".into(),
             kind: "crypto".into(),
             min_qty: 0.0,
+            point_value: 1.0,
             timezone: "UTC".into(),
             libraries: Vec::new(),
             feeds: Feeds::default(),

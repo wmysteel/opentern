@@ -2070,6 +2070,7 @@ mod tests {
             currency: "USD".into(),
             kind: "stock".into(),
             min_qty: 0.0,
+            point_value: 1.0,
             timezone: "UTC".into(),
             libraries: Vec::new(),
             feeds: Default::default(),

@@ -1587,6 +1587,7 @@ impl PineStudy {
                 &prog.props,
                 prog.env.mintick,
                 prog.env.mincontract(),
+                prog.env.point_value,
             )));
         }
         g.out = OutBuf {

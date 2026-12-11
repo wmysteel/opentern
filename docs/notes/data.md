@@ -846,6 +846,10 @@ workspace settings (`tq_user`), password in the keychain (`tqsdk-password`).
   tag (`widgets::contract_tag`: the main tinted in `warn`, the next
   outlined) follows the name in watchlists, search and the legend. Checked
   11 Dec 2026: rb2705 main, rb2703 next; IF2612 main, IF2703 next.
+- **Multipliers** (`opentern_core::point_value`, set from each list by
+  `tqsdk::multipliers`: each product's `volume_multiple`; checked 11 Dec
+  2026: rb 10, au 1000, IF 300): `syminfo.pointvalue` and the backtester's
+  point value (`docs/notes/strategies.md`). `_OI` tickers stay at 1.
 - **Not Yahoo's:** `TQ` is in `hub::yahoo_routed`'s list of other
   sources, so no "Delayed 10 min" badge (that's Yahoo's futures).
 - **Quotes** (watchlists, search's rows): `hub::daily_quote` reads the

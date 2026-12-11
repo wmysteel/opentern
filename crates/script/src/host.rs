@@ -138,6 +138,9 @@ pub struct SymInfo {
     pub kind: String,
     /// The lot step; 0 = by `kind`.
     pub min_qty: f64,
+    /// What a point of price is worth per contract (a future's
+    /// multiplier); 1 elsewhere.
+    pub point_value: f64,
     pub timezone: String,
 }
 
@@ -151,6 +154,7 @@ impl Default for SymInfo {
             currency: "USD".into(),
             kind: "crypto".into(),
             min_qty: 0.0,
+            point_value: 1.0,
             timezone: "UTC".into(),
         }
     }
@@ -172,6 +176,7 @@ impl SymInfo {
             ("ticker".into(), Val::Str(self.ticker.clone())),
             ("description".into(), Val::Str(self.description.clone())),
             ("mintick".into(), Val::Num(self.mintick)),
+            ("pointvalue".into(), Val::Num(self.point_value)),
             ("currency".into(), Val::Str(self.currency.clone())),
             ("type".into(), Val::Str(self.kind.clone())),
             ("timezone".into(), Val::Str(self.timezone.clone())),
