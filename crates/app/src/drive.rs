@@ -2143,7 +2143,7 @@ mod tests {
 
     /// The bundled Open Interest reads the chart's perpetual's `…_OI`
     /// ticker (a spot pair's: the same exchange's perpetual) and draws it as
-    /// candles, the same values a script reading the ticker gets.
+    /// a line, the same values a script reading the ticker gets.
     #[test]
     fn open_interest_is_built_in() {
         let mut d = Driver::new("open-interest");
@@ -2196,7 +2196,7 @@ mod tests {
         let s = d.app.chart.studies.iter().find(|s| s.meta().id == id).unwrap();
         assert_eq!(s.meta().name, "Open Interest");
         assert_eq!(s.meta().placement, opentern_series::study::Placement::Pane);
-        // Its candles close where the script's plot does ("Bybit:" read as
+        // Its line is where the script's plot is ("Bybit:" read as
         // "BYBIT:", TradingView's way).
         let (oi, other) = (plots(&d.app, &id), plots(&d.app, "pine:oi.pine"));
         let (close, mine) = (oi.last().unwrap(), &other[0]);

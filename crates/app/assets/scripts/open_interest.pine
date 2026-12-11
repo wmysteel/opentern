@@ -7,6 +7,5 @@
 // Written for Opentern (MIT).
 indicator("Open Interest", shorttitle = "OI", format = format.volume)
 perp = syminfo.prefix == "TQ" or str.endswith(syminfo.tickerid, ".P") ? syminfo.tickerid : syminfo.tickerid + ".P"
-[o, h, l, c] = request.security(perp + "_OI", timeframe.period, [open, high, low, close], ignore_invalid_symbol = true)
-col = c >= o ? #26A69A : #EF5350
-plotcandle(o, h, l, c, "Open Interest", color = col, wickcolor = col, bordercolor = col)
+oi = request.security(perp + "_OI", timeframe.period, close, ignore_invalid_symbol = true)
+plot(oi, "Open Interest", color = #2962FF)
