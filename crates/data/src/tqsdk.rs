@@ -425,8 +425,16 @@ fn price(q: &LiveRef<Quote>) -> Option<(f64, f64)> {
     })
 }
 
-/// A symbol from TianQin's details: its name (螺纹钢2505), price step.
+/// A symbol from TianQin's details: its name (螺纹钢2505), price step. Its
+/// product's night session goes to the calendar (`Market::ChinaFutures`).
 fn symbol_of(info: InstrumentInfo) -> Symbol {
+    // No day session either: the hours weren't sent, not "no night".
+    if !info.trading_time_day.is_empty()
+        && let Some(product) = opentern_core::calendar::china_product(info.instrument_id.as_str())
+    {
+        let end = info.trading_time_night.last().and_then(|[_, end]| minutes(end));
+        opentern_core::calendar::set_china_night(&product, end);
+    }
     Symbol {
         id: format!("{EXCHANGE}:{}", info.instrument_id.as_str()),
         description: info.instrument_name,
@@ -436,6 +444,14 @@ fn symbol_of(info: InstrumentInfo) -> Symbol {
         min_qty: 1.0,
         timezone: "Asia/Shanghai".into(),
     }
+}
+
+/// "25:00:00" → 1500: TianQin counts a night past midnight on from 24:00.
+fn minutes(hms: &str) -> Option<u16> {
+    let mut parts = hms.split(':');
+    let h: u16 = parts.next()?.parse().ok()?;
+    let m: u16 = parts.next()?.parse().ok()?;
+    Some(h * 60 + m)
 }
 
 /// The symbol's window of `WIDTH` bars at `duration`, opened once.
@@ -638,6 +654,18 @@ mod tests {
                 .map(|s| (&s.id, &s.description))
         );
         assert!(named("TQ:KQ.m@SHFE.rb").is_some_and(|n| !n.is_empty()));
+        // Each product's night session, as TianQin gave it.
+        for id in [
+            "TQ:KQ.m@SHFE.au",
+            "TQ:KQ.m@SHFE.rb",
+            "TQ:KQ.m@CZCE.AP",
+            "TQ:KQ.m@SHFE.cu",
+        ] {
+            println!(
+                "hours {id}: {:?}",
+                opentern_core::calendar::Market::of(&Symbol::bare(id))
+            );
+        }
         println!("quote: {:?}", tq.quote(&sym).expect("quote"));
         for tf in ["1m", "1h", "1D", "1W"] {
             let tf = Timeframe::parse(tf).unwrap();

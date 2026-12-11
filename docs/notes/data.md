@@ -812,9 +812,21 @@ workspace settings (`tq_user`), password in the keychain (`tqsdk-password`).
   connect around a proxy that was set). The
   computer's own proxy isn't used either. Not under `limits`: no requests of
   ours, one connection.
-- **Hours:** for now `Market::Other` (weekdays); trading sessions, the
-  trading calendar and holidays per product come later (TianQin's
-  `trading_time` and `trading_calendar`).
+- **Hours** (`calendar::Market::ChinaFutures(ChinaHours)`): Shanghai's
+  trading days (`Venue::Shanghai`'s holidays: China's exchanges share
+  them; known to the end of 2026, add 2027's with
+  `scripts/exchange-holidays.py` once announced). Day session by product:
+  commodities 09:00–10:15, 10:30–11:30, 13:30–15:00; CFFEX's stock index
+  futures 09:30–11:30, 13:00–15:00, its bond futures (TS, TF, T, TL) to
+  15:15. A trading day's night session runs from 21:00 on the trading day
+  before, only across a weekend (none before a holiday: 30 Sep 2026 has
+  none), to the product's end as TianQin gives it (`trading_time_night`,
+  "26:30:00" = 02:30; `calendar::set_china_night`, filled from every
+  `symbol_of`, so by the list each run; checked 11 Dec 2026: au 02:30, cu
+  01:00, rb 23:00, AP none). A product not heard of yet ends at 23:00.
+  The daily bar closes at 15:00 (`session_times`); Friday night's prices
+  are Monday's (`session_day`). The Calendar widget doesn't list China's
+  futures yet.
 - **Not Yahoo's:** `TQ` is in `hub::yahoo_routed`'s list of other
   sources, so no "Delayed 10 min" badge (that's Yahoo's futures).
 - **Quotes** (watchlists, search's rows): `hub::daily_quote` reads the
