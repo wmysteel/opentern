@@ -1242,8 +1242,8 @@ msgstr "Verificar de novo"
 msgid "Check for updates"
 msgstr "Buscar atualizações"
 
-msgid "Check for updates when Opentern starts"
-msgstr "Buscar atualizações quando o Opentern iniciar"
+msgid "Check for updates automatically"
+msgstr "Buscar atualizações automaticamente"
 
 msgid "Check that both screens show this code."
 msgstr "Confira se as duas telas mostram este código."
@@ -2340,6 +2340,9 @@ msgstr "Cada janela da amostra começa na primeira barra"
 msgid "Every index (Esc)"
 msgstr "Todos os índices (Esc)"
 
+msgid "Every perpetual on Binance, Bybit, OKX and Hyperliquid has an open interest ticker, as on TradingView. Search for \"BTC OI\", or add the Open Interest indicator."
+msgstr "Todo perpétuo na Binance, Bybit, OKX e Hyperliquid tem um ticker de contratos em aberto, como no TradingView. Pesquise \"BTC OI\" ou adicione o indicador Contratos em aberto."
+
 msgid "Every price alert shows as a tag on the scale: click it to edit, drag it to move, Ctrl+Z if it moved by accident. The Alerts panel lists alerts by their message."
 msgstr "Cada alerta de preço aparece como uma etiqueta na régua: clique para editar, arraste para mover, Ctrl+Z se moveu sem querer. O painel de alertas mostra os alertas pela mensagem."
 
@@ -2813,6 +2816,15 @@ msgstr "Histórico {0}"
 msgid "History|alerts"
 msgstr "Histórico"
 
+msgid "Hold Shift for straight lines, and Ctrl (Cmd on a Mac) to flip the magnet for a moment. Change both in Settings → Keyboard shortcuts."
+msgstr "Segure Shift para linhas retas e Ctrl (Cmd no Mac) para alternar o ímã por um momento. Altere os dois em Configurações → Atalhos de teclado."
+
+msgid "Hold for magnet"
+msgstr "Segurar: ímã"
+
+msgid "Hold for straight lines"
+msgstr "Segurar: linhas retas"
+
 msgid "Holi"
 msgstr ""
 
@@ -3025,6 +3037,12 @@ msgstr "Intervalo"
 
 msgid "Intervals"
 msgstr "Intervalos"
+
+msgid "Invert"
+msgstr "Inverter"
+
+msgid "Invert scale"
+msgstr "Inverter escala"
 
 msgid "It can look up market holidays, dividends, splits and earnings, and read the order book."
 msgstr "Ele consulta feriados do mercado, dividendos, desdobramentos e resultados, e lê o livro de ofertas."
@@ -3555,6 +3573,9 @@ msgstr "Criou o índice {0}"
 #, message
 msgid "Made {name}."
 msgstr "{name} criada."
+
+msgid "Magnet mode"
+msgstr "Modo ímã"
 
 msgid "Magnet mode: snap to open, high, low, close"
 msgstr "Modo ímã: encaixar em abertura, máxima, mínima, fechamento"
@@ -4176,6 +4197,10 @@ msgstr "Sem histórico mensal para este símbolo."
 msgid "No new prices for {0}"
 msgstr "Sem preços novos há {0}"
 
+#, message
+msgid "No open interest for this symbol."
+msgstr "Sem contratos em aberto para este símbolo."
+
 msgid "No open positions."
 msgstr "Nenhuma posição aberta."
 
@@ -4423,7 +4448,7 @@ msgid "Opacity"
 msgstr "Opacidade"
 
 msgid "Open Interest"
-msgstr ""
+msgstr "Contratos em aberto"
 
 msgid "Open Local Network settings"
 msgstr "Abrir ajustes de rede local"
@@ -4463,6 +4488,9 @@ msgstr "Abrir no seu editor"
 
 msgid "Open in your file manager"
 msgstr "Abrir no gerenciador de arquivos"
+
+msgid "Open interest"
+msgstr "Contratos em aberto"
 
 msgid "Open on the chart"
 msgstr "Abrir no gráfico"
@@ -4527,6 +4555,9 @@ msgstr "O Opentern está atualizado"
 
 msgid "Opentern isn't allowed to replace itself where it's installed."
 msgstr "O Opentern não tem permissão para se substituir onde está instalado."
+
+msgid "Opentern now looks for a new release every 6 hours, not only when it starts."
+msgstr "O Opentern agora procura uma nova versão a cada 6 horas, não só ao abrir."
 
 msgid "Opentern {0}"
 msgstr ""
@@ -5906,6 +5937,9 @@ msgstr "Sharpe"
 msgid "Sharpe ratio"
 msgstr "Índice de Sharpe"
 
+msgid "Shift and Ctrl while drawing"
+msgstr "Shift e Ctrl ao desenhar"
+
 msgid "Short"
 msgstr "Vendido"
 
@@ -6975,6 +7009,9 @@ msgstr "Ligue para operar pela escada (só simulado)"
 msgid "Turn pre-market and after hours on in Chart settings. They now also come from Interactive Brokers and Alpaca."
 msgstr "Ative o pré-mercado e o after-market nas configurações do gráfico. Agora eles também vêm da Interactive Brokers e da Alpaca."
 
+msgid "Turn the price scale upside down from its right-click menu, or with Alt I."
+msgstr "Vire a escala de preços de cabeça para baixo pelo menu do botão direito ou com Alt I."
+
 msgid "Turnover"
 msgstr "Volume financeiro"
 
@@ -7070,6 +7107,9 @@ msgstr "Atualize o Antigravity para ver seu uso aqui."
 
 msgid "Update available"
 msgstr "Atualização disponível"
+
+msgid "Update checks while it's open"
+msgstr "Atualizações verificadas enquanto está aberto"
 
 msgid "Update failed"
 msgstr "Falha na atualização"

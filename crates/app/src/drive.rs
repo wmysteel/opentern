@@ -415,6 +415,92 @@ mod tests {
         assert_eq!(d.app.panics, 0);
     }
 
+    /// Issue #80, as on TradingView: Shift locks a line flat or upright
+    /// while drawing, and moves a drawing straight; Ctrl flips the magnet
+    /// for the moment.
+    #[test]
+    fn shift_draws_straight_and_ctrl_flips_the_magnet() {
+        let mut d = Driver::new("straight");
+        d.pick(Tool::TrendLine);
+        d.mods = Modifiers::SHIFT;
+        d.click(d.at(0.3, 0.5));
+        d.click(d.at(0.6, 0.53));
+        let flat = d.app.chart.drawings[0].clone();
+        assert_eq!(flat.pts[0].p, flat.pts[1].p, "flat");
+        assert_ne!(flat.pts[0].t, flat.pts[1].t);
+        d.click(d.at(0.4, 0.8));
+        d.click(d.at(0.405, 0.3));
+        let up = d.app.chart.drawings[1].clone();
+        assert_eq!(up.pts[0].t, up.pts[1].t, "upright");
+        assert_ne!(up.pts[0].p, up.pts[1].p);
+        d.mods = Modifiers::NONE;
+        d.key(Key::Escape, Modifiers::NONE);
+        d.app.chart.drawings.truncate(1);
+
+        // Shift-drag the flat line: it moves straight across, no measure.
+        let mid = d.at(0.45, 0.5);
+        d.mods = Modifiers::SHIFT;
+        d.drag(mid, mid + vec2(80.0, 12.0));
+        d.mods = Modifiers::NONE;
+        let moved = d.app.chart.drawings[0].clone();
+        assert!(d.app.chart_ui.draw.measure().is_none(), "moved, not measured");
+        assert_ne!(moved.pts[0].t, flat.pts[0].t, "moved in time");
+        assert_eq!(moved.pts[0].p, flat.pts[0].p, "not in price");
+        // A Shift-drag on an empty spot still measures.
+        d.mods = Modifiers::SHIFT;
+        d.drag(d.at(0.2, 0.15), d.at(0.3, 0.2));
+        d.mods = Modifiers::NONE;
+        assert!(d.app.chart_ui.draw.measure().is_some(), "measured");
+        d.key(Key::Escape, Modifiers::NONE);
+
+        // Horizontal lines down the chart: how many land on a bar's
+        // open, high, low or close.
+        let snapped = |d: &mut Driver, mods: Modifiers, magnet: bool| {
+            d.app.chart.drawings.clear();
+            d.app.layout.magnet = magnet;
+            d.pick(Tool::HorizontalLine);
+            d.mods = mods;
+            for k in 0..40 {
+                d.click(d.at(0.5, 0.05 + k as f32 * 0.0225));
+            }
+            d.mods = Modifiers::NONE;
+            d.key(Key::Escape, Modifiers::NONE);
+            let bars = &d.app.chart.bars;
+            d.app
+                .chart
+                .drawings
+                .iter()
+                .filter(|l| {
+                    bars.iter()
+                        .find(|b| b.time == l.pts[0].t)
+                        .is_some_and(|b| [b.open, b.high, b.low, b.close].contains(&l.pts[0].p))
+                })
+                .count()
+        };
+        assert_eq!(snapped(&mut d, Modifiers::NONE, false), 0, "no magnet");
+        assert!(snapped(&mut d, Modifiers::COMMAND, false) > 0, "Ctrl turns it on");
+        assert!(snapped(&mut d, Modifiers::NONE, true) > 0, "magnet on");
+        assert_eq!(snapped(&mut d, Modifiers::COMMAND, true), 0, "Ctrl turns it off");
+
+        // Other keys, set in Settings: Alt for straight lines.
+        d.app
+            .keys
+            .set_hold(crate::keys::Hold::Straight, Some(crate::keys::Mod::Alt));
+        d.app.chart.drawings.clear();
+        d.pick(Tool::TrendLine);
+        d.mods = Modifiers::SHIFT;
+        d.click(d.at(0.3, 0.5));
+        d.click(d.at(0.6, 0.53));
+        d.mods = Modifiers::ALT;
+        d.click(d.at(0.3, 0.5));
+        d.click(d.at(0.6, 0.53));
+        d.mods = Modifiers::NONE;
+        let l = &d.app.chart.drawings;
+        assert_ne!(l[0].pts[0].p, l[0].pts[1].p, "Shift does nothing now");
+        assert_eq!(l[1].pts[0].p, l[1].pts[1].p, "Alt does");
+        assert_eq!(d.app.panics, 0);
+    }
+
     #[test]
     fn the_plus_by_the_price_scale_adds_a_line_or_an_alert() {
         let mut d = Driver::new("price-plus");
@@ -2055,6 +2141,72 @@ mod tests {
         assert_eq!(d.app.panics, 0);
     }
 
+    /// The bundled Open Interest reads the chart's perpetual's `…_OI`
+    /// ticker (a spot pair's: the same exchange's perpetual) and draws it as
+    /// candles, the same values a script reading the ticker gets.
+    #[test]
+    fn open_interest_is_built_in() {
+        let mut d = Driver::new("open-interest");
+        let dir = d.app.scripts_dir();
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(
+            dir.join("oi.pine"),
+            "//@version=6\nindicator(\"OI close\")\nplot(request.security(\"Bybit:BTCUSDT.P_OI\", timeframe.period, close))\n",
+        )
+        .unwrap();
+        d.app.open_symbol(opentern_core::Symbol::bare("BYBIT:BTCUSDT"));
+        d.wait(|a| a.chart.symbol.id == "BYBIT:BTCUSDT" && a.chart.bars.len() > 100);
+        let b = crate::sources::BUNDLED
+            .iter()
+            .find(|b| b.name == "Open Interest")
+            .unwrap();
+        // No inputs to confirm: it goes straight on the chart.
+        assert!(!d.app.add_script(b.file));
+        assert!(d.app.scripts.last().is_some_and(|r| r.compile_error.is_none()));
+        d.app.add_script("oi.pine");
+        let id = format!("pine:{}", b.file);
+        let plots = |a: &crate::app::App, id: &str| {
+            a.chart
+                .studies
+                .iter()
+                .find(|s| s.meta().id == id)
+                .map(|s| s.inst.out.plots.clone())
+                .unwrap_or_default()
+        };
+        let ready = |a: &crate::app::App, id: &str| {
+            plots(a, id)
+                .last()
+                .is_some_and(|p| p.len() > 30 && p[p.len() - 30..].iter().all(|v| v.is_finite()))
+        };
+        d.wait(|a| ready(a, &id) && ready(a, "pine:oi.pine"));
+        assert!(
+            d.app
+                .feeds_state
+                .reqs
+                .values()
+                .all(|r| r.symbol.ends_with("BTCUSDT.P_OI")),
+            "{:?}",
+            d.app
+                .feeds_state
+                .reqs
+                .values()
+                .map(|r| r.symbol.clone())
+                .collect::<Vec<_>>()
+        );
+        let s = d.app.chart.studies.iter().find(|s| s.meta().id == id).unwrap();
+        assert_eq!(s.meta().name, "Open Interest");
+        assert_eq!(s.meta().placement, opentern_series::study::Placement::Pane);
+        // Its candles close where the script's plot does ("Bybit:" read as
+        // "BYBIT:", TradingView's way).
+        let (oi, other) = (plots(&d.app, &id), plots(&d.app, "pine:oi.pine"));
+        let (close, mine) = (oi.last().unwrap(), &other[0]);
+        let n = close.len();
+        for i in n - 30..n {
+            assert_eq!(close[i], mine[i], "bar {i}");
+        }
+        assert_eq!(d.app.panics, 0);
+    }
+
     #[test]
     fn execution_marks_style_controls_are_available_from_strategy_properties() {
         let mut d = Driver::new("execution-marks-style");
@@ -2440,6 +2592,41 @@ mod tests {
 #[cfg(test)]
 mod formula_tests {
     use super::*;
+
+    /// Keys that land in one frame (a slow one) all reach the dialog the
+    /// first opens, and none acts on the chart behind it (issue #79).
+    #[test]
+    fn keys_in_one_frame_go_to_the_dialog_they_open() {
+        let mut d = Driver::new("same-frame-keys");
+        let key = |key| Event::Key {
+            key,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: Modifiers::NONE,
+        };
+        let right = d.app.chart.view.right;
+        d.frame(vec![
+            key(Key::A),
+            Event::Text("a".into()),
+            key(Key::A),
+            Event::Text("a".into()),
+            key(Key::ArrowLeft),
+            key(Key::P),
+            Event::Text("p".into()),
+            key(Key::L),
+            Event::Text("l".into()),
+        ]);
+        assert!(
+            matches!(&d.app.modal, Some(crate::dialogs::Modal::Symbol(s)) if s.query == "AAPL"),
+            "every letter typed"
+        );
+        assert_eq!(d.app.chart.view.right, right, "the arrow key stays with the dialog");
+        d.key(Key::Escape, Modifiers::NONE);
+        d.frame(vec![Event::Text("1".into()), Event::Text("5".into())]);
+        assert!(matches!(&d.app.modal, Some(crate::dialogs::Modal::Interval(s)) if s == "15"));
+        assert_eq!(d.app.panics, 0);
+    }
 
     /// Typing a formula and pressing Enter at once opens the formula, not a
     /// symbol left over from before the search answered.

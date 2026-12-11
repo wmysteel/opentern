@@ -1242,8 +1242,8 @@ msgstr "Проверить снова"
 msgid "Check for updates"
 msgstr "Проверить обновления"
 
-msgid "Check for updates when Opentern starts"
-msgstr "Проверять обновления при запуске Opentern"
+msgid "Check for updates automatically"
+msgstr "Автоматически проверять обновления"
 
 msgid "Check that both screens show this code."
 msgstr "Убедитесь, что на обоих экранах этот код."
@@ -2340,6 +2340,9 @@ msgstr "Каждое окно выборки начинается с перво�
 msgid "Every index (Esc)"
 msgstr "Все индексы (Esc)"
 
+msgid "Every perpetual on Binance, Bybit, OKX and Hyperliquid has an open interest ticker, as on TradingView. Search for \"BTC OI\", or add the Open Interest indicator."
+msgstr "У каждого бессрочного контракта на Binance, Bybit, OKX и Hyperliquid есть тикер открытого интереса, как в TradingView. Найдите «BTC OI» или добавьте индикатор «Открытый интерес»."
+
 msgid "Every price alert shows as a tag on the scale: click it to edit, drag it to move, Ctrl+Z if it moved by accident. The Alerts panel lists alerts by their message."
 msgstr "Каждое ценовое оповещение показано меткой на шкале: щёлкните, чтобы изменить, перетащите, чтобы сдвинуть, Ctrl+Z, если сдвинули случайно. Панель оповещений показывает их по сообщению."
 
@@ -2813,6 +2816,15 @@ msgstr "История {0}"
 msgid "History|alerts"
 msgstr "История"
 
+msgid "Hold Shift for straight lines, and Ctrl (Cmd on a Mac) to flip the magnet for a moment. Change both in Settings → Keyboard shortcuts."
+msgstr "Удерживайте Shift для прямых линий и Ctrl (Cmd на Mac), чтобы ненадолго переключить магнит. Изменить обе клавиши можно в Настройки → Горячие клавиши."
+
+msgid "Hold for magnet"
+msgstr "Удерживать: магнит"
+
+msgid "Hold for straight lines"
+msgstr "Удерживать: прямые линии"
+
 msgid "Holi"
 msgstr "Холи"
 
@@ -3025,6 +3037,12 @@ msgstr "Интервал"
 
 msgid "Intervals"
 msgstr "Интервалы"
+
+msgid "Invert"
+msgstr "Перевернуть"
+
+msgid "Invert scale"
+msgstr "Перевернуть шкалу"
 
 msgid "It can look up market holidays, dividends, splits and earnings, and read the order book."
 msgstr "Он находит биржевые выходные, дивиденды, сплиты и отчёты и читает стакан."
@@ -3555,6 +3573,9 @@ msgstr "Создан индекс {0}"
 #, message
 msgid "Made {name}."
 msgstr "Создано: {name}."
+
+msgid "Magnet mode"
+msgstr "Магнит"
 
 msgid "Magnet mode: snap to open, high, low, close"
 msgstr "Магнит: привязка к открытию, максимуму, минимуму, закрытию"
@@ -4176,6 +4197,10 @@ msgstr "Нет месячной истории по этому символу."
 msgid "No new prices for {0}"
 msgstr "Новых цен нет {0}"
 
+#, message
+msgid "No open interest for this symbol."
+msgstr "Нет открытого интереса для этого инструмента."
+
 msgid "No open positions."
 msgstr "Нет открытых позиций."
 
@@ -4423,7 +4448,7 @@ msgid "Opacity"
 msgstr "Непрозрачность"
 
 msgid "Open Interest"
-msgstr ""
+msgstr "Открытый интерес"
 
 msgid "Open Local Network settings"
 msgstr "Открыть настройки локальной сети"
@@ -4463,6 +4488,9 @@ msgstr "Открыть в вашем редакторе"
 
 msgid "Open in your file manager"
 msgstr "Открыть в файловом менеджере"
+
+msgid "Open interest"
+msgstr "Открытый интерес"
 
 msgid "Open on the chart"
 msgstr "Открыть на графике"
@@ -4527,6 +4555,9 @@ msgstr "Установлена последняя версия Opentern"
 
 msgid "Opentern isn't allowed to replace itself where it's installed."
 msgstr "У Opentern нет прав заменить себя в папке, где он установлен."
+
+msgid "Opentern now looks for a new release every 6 hours, not only when it starts."
+msgstr "Теперь Opentern ищет новую версию каждые 6 часов, а не только при запуске."
 
 msgid "Opentern {0}"
 msgstr ""
@@ -5906,6 +5937,9 @@ msgstr "Шарп"
 msgid "Sharpe ratio"
 msgstr "Коэффициент Шарпа"
 
+msgid "Shift and Ctrl while drawing"
+msgstr "Shift и Ctrl при рисовании"
+
 msgid "Short"
 msgstr "Шорт"
 
@@ -6975,6 +7009,9 @@ msgstr "Включите, чтобы торговать из стакана (т�
 msgid "Turn pre-market and after hours on in Chart settings. They now also come from Interactive Brokers and Alpaca."
 msgstr "Включите премаркет и постмаркет в настройках графика. Теперь они приходят и от Interactive Brokers и Alpaca."
 
+msgid "Turn the price scale upside down from its right-click menu, or with Alt I."
+msgstr "Переверните ценовую шкалу через её контекстное меню или клавишами Alt I."
+
 msgid "Turnover"
 msgstr "Оборот"
 
@@ -7070,6 +7107,9 @@ msgstr "Обновите Antigravity, чтобы видеть здесь исп�
 
 msgid "Update available"
 msgstr "Доступно обновление"
+
+msgid "Update checks while it's open"
+msgstr "Проверка обновлений, пока приложение открыто"
 
 msgid "Update failed"
 msgstr "Обновление не удалось"
