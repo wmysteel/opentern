@@ -771,8 +771,16 @@ workspace settings (`tq_user`), password in the keychain (`tqsdk-password`).
   `TQ:KQ.m@SHFE.rb` (main contract), `TQ:KQ.i@SHFE.rb` (TianQin's weighted
   index; TianQin's own price, not one we build). Search uppercases what's
   typed, so `tqsdk::code` puts it back in TianQin's case: SHFE, DCE, INE,
-  GFEX products lower case, CZCE and CFFEX upper. Search asks TianQin for
-  the code (`Tq::lookup`: name such as 螺纹主连, price step); no list yet.
+  GFEX products lower case, CZCE and CFFEX upper. **Search's list**
+  (`lists::SOURCES` "tqsdk", fetched once a key is set, then daily):
+  every live contract, main contract and index (`query_quotes` by class
+  Future/Cont/Index, not expired; ~1,060 in 0.7 s, 11 Dec 2026), kept to
+  China's six futures exchanges by `code` (indices of stocks share the
+  class; main contracts and indices have the exchange `KQ`, so there's no
+  exchange filter), with names (螺纹钢2505) and price steps. A TianQin
+  symbol ranks by its last part (`hub::rank`): "rb" puts KQ.m@SHFE.rb and
+  KQ.i@SHFE.rb first, "rb2505" the contract. A code not in the list (an
+  expired contract) is still asked for as typed (`Tq::lookup`).
   The `@` keeps these codes out of formulas for now (`expr::lex`). The
   instrument name lands in the quote one update after `query_symbol_info`
   answers (it came back empty), so the worker pumps once and asks again.
@@ -798,17 +806,23 @@ workspace settings (`tq_user`), password in the keychain (`tqsdk-password`).
   builds months from 1D when a source has none. Open interest
   (`open_oi`/`close_oi`) isn't kept yet: `Bar` has no field for it.
 - **Proxy:** `tqsdk-rs` makes its own connections (reqwest, yawc), not
-  through `opentern_core::net`. With a proxy typed in Settings the hub gives
-  TianQin symbols a `Missing` saying so, and the key check reports it (the
-  maintainer's call: never connect around a proxy that was set). The
+  through `opentern_core::net`. With a proxy typed in Settings, `Tq::worker`
+  (every way to TianQin goes through it: charts, quotes, the list, search,
+  the key check) refuses with `NO_PROXY` (the maintainer's call: never
+  connect around a proxy that was set). The
   computer's own proxy isn't used either. Not under `limits`: no requests of
   ours, one connection.
 - **Hours:** for now `Market::Other` (weekdays); trading sessions, the
   trading calendar and holidays per product come later (TianQin's
   `trading_time` and `trading_calendar`).
 - **Not Yahoo's:** `TQ` is in `hub::yahoo_routed`'s list of other
-  sources, so no "Delayed 10 min" badge (that's Yahoo's futures) and
-  watchlist quotes come from TianQin's daily bars every 30 s, not Yahoo.
+  sources, so no "Delayed 10 min" badge (that's Yahoo's futures).
+- **Quotes** (watchlists, search's rows): `hub::daily_quote` reads the
+  symbol's TianQin quote (`Tq::quote`: latest price, previous settlement,
+  which China's futures count a day's change from; the previous close
+  without one) instead of opening a daily window (it would stay open for
+  good). TianQin pushes quotes to the worker, so asking reads memory:
+  every second (`keyed_every`). A first ask waits up to 5 s for the quote.
 - Checked on a free account (11 Dec 2026): login, lookup, 1m/1h/1D/1W
   windows and their dates, live bars in the night session (Friday night's
   daily bar is Monday's). Run it with

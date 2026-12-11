@@ -25,7 +25,10 @@ use opentern_core::{AssetKind, Bar, Symbol, Timeframe};
 use std::collections::HashMap;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
-use tqsdk_rs::{Access, AuthSource, ConnectOptions, InstrumentInfo, Kline, Readiness, SecretString, SeriesRef, TqApi};
+use tqsdk_rs::{
+    Access, AuthSource, ConnectOptions, InstrumentInfo, Kline, LiveRef, Quote, Readiness, SecretString, SeriesRef,
+    TqApi,
+};
 
 /// The exchange prefix of TianQin's symbols.
 pub const EXCHANGE: &str = "TQ";
@@ -46,11 +49,17 @@ const LOAD: Duration = Duration::from_secs(60);
 const WIDTH: usize = 10_000;
 /// How long the connection's thread waits for news before looking for asks.
 const TICK: Duration = Duration::from_millis(200);
+/// Waiting for a symbol's first quote.
+const QUOTE: Duration = Duration::from_secs(5);
+/// Fetching search's list: every contract's details.
+const LIST: Duration = Duration::from_secs(120);
 
 /// A window's last two bars: the one that just closed, the forming one.
 type Update = (Option<Bar>, Bar);
 /// Where a window's bars go.
 type Reply = Sender<Result<Vec<Bar>>>;
+/// Where a quote goes: the latest price and the previous settlement.
+type QuoteReply = Sender<Option<(f64, f64)>>;
 
 /// What the connection's thread is asked for.
 enum Ask {
@@ -72,6 +81,14 @@ enum Ask {
         symbol: tqsdk_rs::Symbol,
         reply: Sender<Option<InstrumentInfo>>,
     },
+    /// A symbol's latest price and previous settlement, once TianQin has
+    /// sent them (`QUOTE` at most).
+    Quote {
+        symbol: tqsdk_rs::Symbol,
+        reply: QuoteReply,
+    },
+    /// The details of every live contract, main contract and index.
+    List { reply: Sender<Result<Vec<InstrumentInfo>>> },
 }
 
 /// The connection's thread, with the account it logged in with.
@@ -92,7 +109,11 @@ impl Tq {
 
     /// The connection's thread for this account, logging in (again) when
     /// there's none, it ended, or the account changed.
+    /// None while a proxy is set: `tqsdk-rs` would go around it.
     fn worker(&self, fresh: bool) -> Result<Sender<Ask>> {
+        if opentern_core::net::typed().is_some() {
+            return Err(Error::Bad(NO_PROXY.into()));
+        }
         let mut worker = WORKER.lock().unwrap_or_else(|e| e.into_inner());
         if !fresh
             && let Some((u, p, tx)) = worker.as_ref()
@@ -126,16 +147,32 @@ impl Tq {
         let (reply, info) = crossbeam_channel::bounded(1);
         let symbol = tqsdk_rs::Symbol::new(code.clone()).ok()?;
         self.ask(Ask::Info { symbol, reply }).ok()?;
-        let info = info.recv_timeout(CONNECT).ok()??;
-        Some(Symbol {
-            id: format!("{EXCHANGE}:{code}"),
-            description: info.instrument_name,
-            kind: AssetKind::Futures,
-            currency: "CNY".into(),
-            tick_size: info.price_tick.filter(|t| *t > 0.0).unwrap_or(1.0),
-            min_qty: 1.0,
-            timezone: "Asia/Shanghai".into(),
+        Some(symbol_of(info.recv_timeout(CONNECT).ok()??))
+    }
+
+    /// Every live contract, main contract (`KQ.m@`) and index (`KQ.i@`) of
+    /// China's futures exchanges: search's list.
+    pub fn symbols(&self) -> Result<Vec<Symbol>> {
+        let (reply, list) = crossbeam_channel::bounded(1);
+        self.ask(Ask::List { reply })?;
+        let list = list.recv_timeout(LIST).map_err(|_| Error::Offline)??;
+        Ok(list
+            .into_iter()
+            .filter(|i| code(i.instrument_id.as_str()).is_some())
+            .map(symbol_of)
+            .collect())
+    }
+
+    /// The latest price and the previous settlement, which China's futures
+    /// count a day's change from (the previous close when there's none).
+    pub fn quote(&self, sym: &Symbol) -> Option<(f64, f64)> {
+        let (reply, quote) = crossbeam_channel::bounded(1);
+        self.ask(Ask::Quote {
+            symbol: symbol(sym).ok()?,
+            reply,
         })
+        .ok()?;
+        quote.recv_timeout(QUOTE + Duration::from_secs(1)).ok()?
     }
 
     /// Every bar of the symbol's window, oldest first.
@@ -263,6 +300,8 @@ async fn serve(mut api: TqApi, asks: Receiver<Ask>) {
     let mut windows: HashMap<(String, Duration), SeriesRef<Kline>> = HashMap::new();
     let mut waiting: Vec<(SeriesRef<Kline>, Reply)> = Vec::new();
     let mut watches: Vec<(SeriesRef<Kline>, Sender<Update>)> = Vec::new();
+    let mut quotes: HashMap<String, LiveRef<Quote>> = HashMap::new();
+    let mut quoting: Vec<(LiveRef<Quote>, QuoteReply, Instant)> = Vec::new();
     loop {
         loop {
             match asks.try_recv() {
@@ -283,17 +322,27 @@ async fn serve(mut api: TqApi, asks: Receiver<Ask>) {
                     }
                 }
                 Ok(Ask::Info { symbol, reply }) => {
-                    // The details land in the quote at the next update.
-                    let info = match tokio::time::timeout(CONNECT, api.query_symbol_info(std::slice::from_ref(&symbol)))
-                        .await
-                    {
-                        Ok(Ok(_)) => {
-                            let _ = api.wait_update(Some(Instant::now() + TICK)).await;
-                            api.query_symbol_info(&[symbol]).await.ok()
-                        }
-                        _ => None,
-                    };
+                    let info = infos(&mut api, &[symbol], CONNECT).await.ok();
                     let _ = reply.send(info.and_then(|v| v.into_iter().next()));
+                }
+                Ok(Ask::Quote { symbol, reply }) => {
+                    let key = symbol.as_str().to_string();
+                    let quote = match quotes.get(&key) {
+                        Some(q) => Ok(q.clone()),
+                        None => api.get_quote(symbol),
+                    };
+                    match quote {
+                        Ok(q) => {
+                            quotes.insert(key, q.clone());
+                            quoting.push((q, reply, Instant::now()));
+                        }
+                        Err(_) => {
+                            let _ = reply.send(None);
+                        }
+                    }
+                }
+                Ok(Ask::List { reply }) => {
+                    let _ = reply.send(list(&mut api).await);
                 }
                 Err(TryRecvError::Empty) => break,
                 Err(TryRecvError::Disconnected) => {
@@ -313,6 +362,17 @@ async fn serve(mut api: TqApi, asks: Receiver<Ask>) {
                 false
             }
         });
+        quoting.retain(|(q, reply, at)| match price(q) {
+            Some(p) => {
+                let _ = reply.send(Some(p));
+                false
+            }
+            None if at.elapsed() >= QUOTE => {
+                let _ = reply.send(None);
+                false
+            }
+            None => true,
+        });
         let Ok(pulse) = api.wait_update(Some(Instant::now() + TICK)).await else {
             return;
         };
@@ -321,6 +381,60 @@ async fn serve(mut api: TqApi, asks: Receiver<Ask>) {
             Some(update) => tx.send(update).is_ok(),
             None => true,
         });
+    }
+}
+
+/// TianQin's details of `symbols`. Their names land in the quotes one
+/// update after they're answered (they came back empty): asked again then.
+async fn infos(
+    api: &mut TqApi,
+    symbols: &[tqsdk_rs::Symbol],
+    limit: Duration,
+) -> tqsdk_rs::Result<Vec<InstrumentInfo>> {
+    tokio::time::timeout(limit, api.query_symbol_info(symbols))
+        .await
+        .map_err(|_| tqsdk_rs::Error::Timeout("query_symbol_info".into()))??;
+    let _ = api.wait_update(Some(Instant::now() + TICK)).await;
+    api.query_symbol_info(symbols).await
+}
+
+/// Every live futures contract, main contract and index, with details
+/// (the caller keeps China's futures exchanges' only: stock indices too
+/// are of class INDEX, and main contracts and indices have the exchange
+/// `KQ`, so no exchange filter here).
+async fn list(api: &mut TqApi) -> Result<Vec<InstrumentInfo>> {
+    use tqsdk_rs::InstrumentClass as C;
+    let filter = tqsdk_rs::component::SymbolFilter {
+        ins_class: Some(vec![C::Future, C::Cont, C::Index]),
+        expired: Some(false),
+        ..Default::default()
+    };
+    let symbols = tokio::time::timeout(LIST, api.query_quotes(filter))
+        .await
+        .map_err(|_| Error::Offline)?
+        .map_err(error)?;
+    let symbols: Vec<_> = symbols.into_iter().filter(|s| code(s.as_str()).is_some()).collect();
+    infos(api, &symbols, LIST).await.map_err(error)
+}
+
+/// A quote's latest price and previous settlement, once both are in.
+fn price(q: &LiveRef<Quote>) -> Option<(f64, f64)> {
+    q.with(|q| {
+        let ok = |v: Option<f64>| v.filter(|v| v.is_finite() && *v > 0.0);
+        Some((ok(q.last_price)?, ok(q.pre_settlement).or(ok(q.pre_close))?))
+    })
+}
+
+/// A symbol from TianQin's details: its name (螺纹钢2505), price step.
+fn symbol_of(info: InstrumentInfo) -> Symbol {
+    Symbol {
+        id: format!("{EXCHANGE}:{}", info.instrument_id.as_str()),
+        description: info.instrument_name,
+        kind: AssetKind::Futures,
+        currency: "CNY".into(),
+        tick_size: info.price_tick.filter(|t| *t > 0.0).unwrap_or(1.0),
+        min_qty: 1.0,
+        timezone: "Asia/Shanghai".into(),
     }
 }
 
@@ -510,6 +624,21 @@ mod tests {
         let tq = Tq::new(&user, &password);
         let sym = tq.lookup("kq.m@shfe.rb").expect("lookup");
         println!("{} {} tick {}", sym.id, sym.description, sym.tick_size);
+        let at = Instant::now();
+        let list = tq.symbols().expect("list");
+        let named = |id: &str| list.iter().find(|s| s.id == id).map(|s| s.description.clone());
+        println!(
+            "list: {} symbols in {:?}; {:?} {:?} {:?}",
+            list.len(),
+            at.elapsed(),
+            named("TQ:KQ.m@SHFE.rb"),
+            named("TQ:KQ.i@SHFE.rb"),
+            list.iter()
+                .find(|s| s.id.starts_with("TQ:CZCE."))
+                .map(|s| (&s.id, &s.description))
+        );
+        assert!(named("TQ:KQ.m@SHFE.rb").is_some_and(|n| !n.is_empty()));
+        println!("quote: {:?}", tq.quote(&sym).expect("quote"));
         for tf in ["1m", "1h", "1D", "1W"] {
             let tf = Timeframe::parse(tf).unwrap();
             let bars = tq.latest(&sym, tf, WIDTH).expect("latest");

@@ -121,6 +121,17 @@ pub(crate) const SOURCES: &[Source] = &[
             None => Ok(Vec::new()),
         },
     },
+    // China's futures with a TianQin account: live contracts, main
+    // contracts and indices.
+    Source {
+        name: "tqsdk",
+        coins: false,
+        key: |c| c.tqsdk.as_ref().map(|(u, p)| format!("{u}\n{p}")),
+        fetch: |c| match &c.tqsdk {
+            Some((u, p)) => crate::tqsdk::Tq::new(u, p).symbols(),
+            None => Ok(Vec::new()),
+        },
+    },
 ];
 
 /// The refresher search runs: what it fetched with which key, and what's

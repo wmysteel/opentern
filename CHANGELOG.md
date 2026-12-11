@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### New
-- **China's futures through TianQin.** Add your TianQin account (a free one is enough; sign up at shinnytech.com) in Settings → Data providers, then type a TianQin code in search: TQ:SHFE.rb2505 for a contract, TQ:KQ.m@SHFE.rb for the main contract or TQ:KQ.i@SHFE.rb for the product's index. Charts show TianQin's latest 10,000 bars of each interval (a free account can't download older history) and update live, night sessions included. TianQin can't use a proxy: while one is set in Settings, TianQin's charts say so.
+- **China's futures through TianQin.** Add your TianQin account (a free one is enough; sign up at shinnytech.com) in Settings → Data providers, then search for a product (rb) or its name (螺纹): every live contract, the main contract (TQ:KQ.m@SHFE.rb) and the product's index (TQ:KQ.i@SHFE.rb) are there. Watchlists show TianQin's latest price every second, the day's change counted from the previous settlement. Charts show TianQin's latest 10,000 bars of each interval (a free account can't download older history) and update live, night sessions included. TianQin can't use a proxy: while one is set in Settings, TianQin's charts say so.
 
 ## 0.3.20 (2026-12-10)
 
