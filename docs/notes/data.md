@@ -763,6 +763,111 @@ automated means.
   Coinbase now returns bars from the future; `Coinbase::window` clamps to
   now and drops them.
 
+## TianQin: China's futures (Dec 2026, `china_futures` branch)
+`tqsdk.rs`, on `tqsdk-rs` 0.3 (Apache-2.0, crates.io; behaves like
+tqsdk-python 3.10.4). The user's own TianQin account: name in the
+workspace settings (`tq_user`), password in the keychain (`tqsdk-password`).
+- **Symbols** are `TQ:` and TianQin's code: `TQ:SHFE.rb2505`,
+  `TQ:KQ.m@SHFE.rb` (main contract), `TQ:KQ.i@SHFE.rb` (TianQin's weighted
+  index; TianQin's own price, not one we build). Search uppercases what's
+  typed, so `tqsdk::code` puts it back in TianQin's case: SHFE, DCE, INE,
+  GFEX products lower case, CZCE and CFFEX upper. **Search's list**
+  (`lists::SOURCES` "tqsdk", fetched once a key is set, then daily):
+  every live contract, main contract and index (`query_quotes` by class
+  Future/Cont/Index, not expired; ~1,060 in 0.7 s, 11 Dec 2026), kept to
+  China's six futures exchanges by `code` (indices of stocks share the
+  class; main contracts and indices have the exchange `KQ`, so there's no
+  exchange filter), with names (螺纹钢2505) and price steps. A TianQin
+  symbol ranks by its last part (`hub::rank`): "rb" puts KQ.m@SHFE.rb and
+  KQ.i@SHFE.rb first, "rb2505" the contract. A code not in the list (an
+  expired contract) is still asked for as typed (`Tq::lookup`).
+  The `@` keeps these codes out of formulas for now (`expr::lex`). The
+  instrument name lands in the quote one update after `query_symbol_info`
+  answers (it came back empty), so the worker pumps once and asks again.
+- **A free account can't download history**: `load_klines` (TianQin's
+  `DataDownloader`) gets the connection closed twice and fails with
+  "请求在重发之后连接再次断开" (tqsdk-rs's own `history` example too,
+  11 Dec 2026). Kline windows (`get_kline_serial`) work: at most 10,000 bars
+  each (`WIDTH`, tqsdk-rs's limit), and that's all a chart gets: on rebar
+  KQ.m 1m ≈ 2 months, 1h back to Jan 2021, 1D back to Jan 2016. `before`
+  past the window is empty (the history ends).
+- **One thread owns the connection** (`serve`, a current-thread tokio
+  runtime; TianQin limits connections per account) as a `TqApi`, since only
+  it tells when a window is ready (`series_readiness`; `MarketClient`
+  doesn't). Callers ask over a channel (`Ask`); each symbol and interval
+  gets one window, kept open for its live bars (`Watch` passes on the last
+  two bars at each update). A new login when the account changes or the
+  thread ended. `tqsdk-rs` reconnects a dropped network by itself.
+- **Bars:** every interval up to 1D, and 1W, is TianQin's own (it builds
+  any length below a day; above, whole days up to 28; a night session
+  belongs to the next trading day). TianQin dates a day or week at 00:00
+  Beijing time (Monday for weeks); like every source's they're stamped at
+  00:00 UTC of that date (`bar`). Months come from days: `choose_base` now
+  builds months from 1D when a source has none. **Open interest** is a ticker of its own,
+  as main's perpetuals have it (`opentern_data::oi`, TradingView's way):
+  the symbol's id and `_OI` (`TQ:SHFE.rb2705_OI`, `TQ:KQ.m@SHFE.rb_OI`),
+  served by `Tq` from the same window's klines (`Ask::Bars`/`Watch` with
+  `oi`): each bar opens at `open_oi` and closes at `close_oi`, no volume.
+  The bundled Open Interest script asks for `syminfo.tickerid + "_OI"` on
+  `TQ:` symbols (the perpetual's elsewhere), so scripts can read it too.
+  (P4 first put it in a `Bar::open_interest` field with an indicator of
+  its own; dropped when main brought the tickers, Dec 2026: every new
+  `Bar` of main's would have needed the field.)
+- **Proxy:** `tqsdk-rs` makes its own connections (reqwest, yawc), not
+  through `opentern_core::net`. With a proxy typed in Settings, `Tq::worker`
+  (every way to TianQin goes through it: charts, quotes, the list, search,
+  the key check) refuses with `NO_PROXY` (the maintainer's call: never
+  connect around a proxy that was set). The
+  computer's own proxy isn't used either. Not under `limits`: no requests of
+  ours, one connection.
+- **Hours** (`calendar::Market::ChinaFutures(ChinaHours)`): Shanghai's
+  trading days (`Venue::Shanghai`'s holidays: China's exchanges share
+  them; known to the end of 2027: exchange_calendars stops at 2026, so
+  2027's come from TianQin's `trading_calendar()` through `EXTRA_HOLIDAYS`
+  and `EXTRA_UNTIL` in `scripts/exchange-holidays.py`; drop them once the
+  project has 2027). The Calendar widget lists the market as China futures
+  (commodities' hours, night to 23:00; `sessions::market_window` asks
+  `calendar::next_window`, so a night counts as the next day's session). Day session by product:
+  commodities 09:00–10:15, 10:30–11:30, 13:30–15:00; CFFEX's stock index
+  futures 09:30–11:30, 13:00–15:00, its bond futures (TS, TF, T, TL) to
+  15:15. A trading day's night session runs from 21:00 on the trading day
+  before, only across a weekend (none before a holiday: 30 Sep 2026 has
+  none), to the product's end as TianQin gives it (`trading_time_night`,
+  "26:30:00" = 02:30; `calendar::set_china_night`, filled from every
+  `symbol_of`, so by the list each run; checked 11 Dec 2026: au 02:30, cu
+  01:00, rb 23:00, AP none). A product not heard of yet ends at 23:00.
+  The daily bar closes at 15:00 (`session_times`); Friday night's prices
+  are Monday's (`session_day`). The Calendar widget doesn't list China's
+  futures yet.
+- **Names and roles:** `Symbol::label` gives China's futures their Chinese
+  name (螺纹指数) wherever the app names the chart's symbol (workspace pill,
+  top bar, legend, watermark, chart windows, watchlist rows); search keeps
+  ticker and name in their columns. **Main (主) and next (次) contracts**
+  (`opentern_core::contract_role`, set from each list by `tqsdk::roles`):
+  the main is what each `KQ.m@` follows (its `underlying_symbol`), the next
+  the product's contract with the most open interest at the last settlement
+  after it (`pre_open_interest`; TianQin has no "next" of its own). Their
+  tag (`widgets::contract_tag`: the main tinted in `warn`, the next
+  outlined) follows the name in watchlists, search and the legend. Checked
+  11 Dec 2026: rb2705 main, rb2703 next; IF2612 main, IF2703 next.
+- **Multipliers** (`opentern_core::point_value`, set from each list by
+  `tqsdk::multipliers`: each product's `volume_multiple`; checked 11 Dec
+  2026: rb 10, au 1000, IF 300): `syminfo.pointvalue` and the backtester's
+  point value (`docs/notes/strategies.md`). `_OI` tickers stay at 1.
+- **Not Yahoo's:** `TQ` is in `hub::yahoo_routed`'s list of other
+  sources, so no "Delayed 10 min" badge (that's Yahoo's futures).
+- **Quotes** (watchlists, search's rows): `hub::daily_quote` reads the
+  symbol's TianQin quote (`Tq::quote`: latest price, previous settlement,
+  which China's futures count a day's change from; the previous close
+  without one) instead of opening a daily window (it would stay open for
+  good). TianQin pushes quotes to the worker, so asking reads memory:
+  every second (`keyed_every`). A first ask waits up to 5 s for the quote.
+- Checked on a free account (11 Dec 2026): login, lookup, 1m/1h/1D/1W
+  windows and their dates, live bars in the night session (Friday night's
+  daily bar is Monday's). Run it with
+  `TQ_AUTH_USER=… TQ_AUTH_PASS=… cargo test -p opentern-data
+  a_real_account -- --ignored --nocapture`.
+
 ## Open interest (Dec 2026)
 Asked for by the GHOST Market State Reader (issue #78), which reads
 TradingView's OI tickers. A perpetual's open interest is a ticker of its own,

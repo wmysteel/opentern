@@ -24,6 +24,7 @@ pub enum Keyed {
     Oanda,
     Upstox,
     Ibkr,
+    Tqsdk,
 }
 
 /// What's wrong with a provider's key or its service.
@@ -42,7 +43,7 @@ pub enum Problem {
 }
 
 impl Keyed {
-    pub const ALL: [Keyed; 4] = [Keyed::Alpaca, Keyed::Oanda, Keyed::Upstox, Keyed::Ibkr];
+    pub const ALL: [Keyed; 5] = [Keyed::Alpaca, Keyed::Oanda, Keyed::Upstox, Keyed::Ibkr, Keyed::Tqsdk];
 
     /// Its name as Settings shows it (a brand: not translated).
     pub fn name(self) -> &'static str {
@@ -51,6 +52,7 @@ impl Keyed {
             Keyed::Oanda => "OANDA",
             Keyed::Upstox => "Upstox",
             Keyed::Ibkr => "IBKR",
+            Keyed::Tqsdk => "TianQin",
         }
     }
 
@@ -72,6 +74,10 @@ impl Keyed {
                 Ok(false) => Some(Problem::NotLoggedIn),
                 Err(e) => Some(problem(e)),
             },
+            Keyed::Tqsdk => {
+                let (u, p) = c.tqsdk.as_ref()?;
+                done(crate::tqsdk::Tq::new(u, p).check())
+            }
         })
     }
 }

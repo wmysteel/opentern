@@ -577,7 +577,7 @@ impl App {
                 }
 
                 // Symbol search: TradingView opens it when you start typing.
-                let ticker = self.chart.symbol.ticker().to_string();
+                let ticker = self.chart.symbol.label().to_string();
                 measured!("ticker", {
                     if w::bar_button(
                         ui,

@@ -739,9 +739,17 @@ impl SymbolSearch {
                         let hl = if formula_row { "" } else { words.as_str() };
                         let g = ui.fonts_mut(|f| f.layout_job(marked(&tick, hl, tf.clone(), t.text, t.accent)));
                         p.galley(pos2(rect.left() + 40.0, y - g.size().y / 2.0), g, t.text);
-                        let desc = crate::format::elide_to(&p, &desc, &df, room - desc_x);
+                        // A Chinese future's main or next contract: its tag after the name.
+                        let tag = if opentern_core::contract_role(&sym.id).is_some() {
+                            26.0
+                        } else {
+                            0.0
+                        };
+                        let desc = crate::format::elide_to(&p, &desc, &df, room - desc_x - tag);
                         let g = ui.fonts_mut(|f| f.layout_job(marked(&desc, hl, df.clone(), t.text2, t.accent)));
+                        let desc_right = desc_x + g.size().x;
                         p.galley(pos2(desc_x, y - g.size().y / 2.0), g, t.text2);
+                        crate::widgets::contract_tag(&p, t, desc_right + 5.0, y, &sym.id);
                         // Only arrow keys bring the selection into view, so
                         // the wheel and the scrollbar scroll freely.
                         if i == self.selected && (up || down) {

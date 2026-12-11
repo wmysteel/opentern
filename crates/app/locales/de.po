@@ -298,6 +298,9 @@ msgstr "Konto"
 msgid "Account ID"
 msgstr "Konto-ID"
 
+msgid "Account name"
+msgstr ""
+
 msgid "Account settings"
 msgstr "Kontoeinstellungen"
 
@@ -348,6 +351,10 @@ msgstr "Zur Watchlist hinzufügen"
 
 msgid "Add to watchlist (Shift+Enter)"
 msgstr "Zur Watchlist hinzufügen (Umschalt+Enter)"
+
+#, message
+msgid "Add your TianQin account in Settings → Data providers to see TianQin prices."
+msgstr ""
 
 #, message
 msgid "Add {0}"
@@ -1270,6 +1277,9 @@ msgstr "Kindertag"
 msgid "Chime"
 msgstr "Glocke"
 
+msgid "China futures"
+msgstr ""
+
 msgid "Choose a Fib's levels with Levels on its bar, and save any drawing's style as a template."
 msgstr "Wähle die Niveaus eines Fib mit „Niveaus“ in seiner Leiste und speichere den Stil jeder Zeichnung als Vorlage."
 
@@ -1387,6 +1397,9 @@ msgstr "Nur abgeschlossene Bars"
 #, message
 msgid "Closed {0}."
 msgstr "{0} geschlossen."
+
+msgid "Closed|market"
+msgstr ""
 
 msgid "Closer to TradingView"
 msgstr "Näher an TradingView"
@@ -3582,6 +3595,9 @@ msgstr ""
 msgid "Main chart"
 msgstr "Hauptchart"
 
+msgid "Main|contract"
+msgstr ""
+
 msgid "Majority Rule"
 msgstr "Mehrheitsregel"
 
@@ -4106,6 +4122,9 @@ msgstr "Nächste Neugewichtung {0} (1. April und 1. Oktober)."
 msgid "Next workspace"
 msgstr "Nächster Arbeitsbereich"
 
+msgid "Next|contract"
+msgstr ""
+
 msgid "Nine languages besides English. It follows your system's; pick another in Settings → General → Language."
 msgstr "Neun Sprachen neben Englisch. Es folgt der Systemsprache; eine andere wählst du unter Einstellungen → Allgemein → Sprache."
 
@@ -4566,6 +4585,9 @@ msgstr "Opentern {0} kann über die Seitenleiste installiert werden."
 msgid "Opentern {version}"
 msgstr "Opentern {version}"
 
+msgid "Open|market"
+msgstr ""
+
 msgid "Open|price"
 msgstr "Eröffnung"
 
@@ -5013,6 +5035,9 @@ msgstr "Preise und Positionsgröße"
 
 msgid "Prices are asked for every 5 minutes while a market is closed, and Opentern backs off when Yahoo limits requests."
 msgstr "Bei geschlossenem Markt werden Kurse alle 5 Minuten abgefragt, und Opentern hält sich zurück, wenn Yahoo Anfragen begrenzt."
+
+msgid "Prices from China's futures exchanges with a TianQin account (a free one is enough): sign up at shinnytech.com. Use symbols like TQ:SHFE.rb2505, TQ:KQ.m@SHFE.rb (main) or TQ:KQ.i@SHFE.rb (index)."
+msgstr ""
 
 msgid "Prices since {0}"
 msgstr "Kurse seit {0}"
@@ -6762,6 +6787,20 @@ msgid "Thursday"
 msgstr "Donnerstag"
 
 #, message
+msgid "TianQin can't use a proxy. Clear the proxy in Settings → General to see TianQin prices."
+msgstr ""
+
+#, message
+msgid "TianQin couldn't start."
+msgstr ""
+
+msgid "TianQin refused the account name or password. Check them and save again."
+msgstr ""
+
+msgid "TianQin · China futures"
+msgstr ""
+
+#, message
 msgid "Tick members of {0}"
 msgstr "Mitglieder von {0} ankreuzen"
 
@@ -7605,6 +7644,10 @@ msgstr "Ja, zurücksetzen"
 msgid "Your Fib levels and drawing templates"
 msgstr "Eigene Fib-Niveaus und Zeichnungsvorlagen"
 
+#, message
+msgid "Your TianQin account has no access to this symbol."
+msgstr ""
+
 msgid "Your address"
 msgstr "Deine Adresse"
 
@@ -7851,6 +7894,10 @@ msgstr "{0} hat keine Werte zum Probieren."
 #, message
 msgid "{0} has unsaved changes: close again to discard them."
 msgstr "{0} hat ungespeicherte Änderungen: Noch einmal schließen verwirft sie."
+
+#, message
+msgid "{0} isn't a TianQin symbol."
+msgstr ""
 
 msgid "{0} isn't installed"
 msgstr "{0} ist nicht installiert"

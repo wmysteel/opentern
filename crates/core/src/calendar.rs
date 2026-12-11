@@ -7,7 +7,9 @@
 //! each as the exchange announces it: Yahoo's bars skip some, and the app
 //! builds their bars from its quote while they run (`opentern_data::yahoo`).
 //! Forex trades Sunday 17:00 to Friday 17:00 New York time; crypto never
-//! closes.
+//! closes. China's futures (`Market::ChinaFutures`) trade on Shanghai's
+//! trading days, with a night session from 21:00 the evening before for
+//! the products that have one (`ChinaHours`).
 
 use crate::{AssetKind, Symbol};
 use jiff::civil::{Date, Time, Weekday, date};
@@ -24,6 +26,9 @@ pub enum Market {
     /// Another stock exchange's regular hours, weekdays (its holidays and
     /// lunch breaks aren't kept).
     Exchange(Venue),
+    /// China's futures exchanges (TianQin's `TQ:` symbols): a product's day
+    /// and night sessions on Shanghai's trading days.
+    ChinaFutures(ChinaHours),
     /// Anything else: assumed open on weekdays.
     Other,
 }
@@ -160,8 +165,124 @@ pub fn ibkr_venue(code: &str) -> Option<(Venue, &'static str)> {
     })
 }
 
+/// A Chinese futures product's hours. A trading day's night session runs
+/// from 21:00 on the trading day before, when only a weekend lies between
+/// (none before a holiday); it belongs to the next day's daily bar.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct ChinaHours {
+    pub day: ChinaDay,
+    /// When the night session ends, in minutes from the evening's midnight
+    /// (23:00 = 1380, 01:00 the next morning = 1500); None without one.
+    pub night_end: Option<u16>,
+}
+
+/// The day session's windows (local): commodities break at 10:15 and for
+/// lunch; CFFEX's stock index and bond futures keep the stock exchanges'
+/// hours, bonds a quarter-hour longer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ChinaDay {
+    Commodity,
+    StockIndex,
+    Bond,
+}
+
+impl ChinaDay {
+    fn windows(self) -> &'static [(Hm, Hm)] {
+        match self {
+            ChinaDay::Commodity => &[((9, 0), (10, 15)), ((10, 30), (11, 30)), ((13, 30), (15, 0))],
+            ChinaDay::StockIndex => &[((9, 30), (11, 30)), ((13, 0), (15, 0))],
+            ChinaDay::Bond => &[((9, 30), (11, 30)), ((13, 0), (15, 15))],
+        }
+    }
+}
+
+/// Night sessions' ends by product (`EXCHANGE.product`), as TianQin gives
+/// them (`set_china_night`); a product not in it yet is taken to end at
+/// 23:00, the most common.
+static CHINA_NIGHTS: std::sync::RwLock<Option<std::collections::HashMap<String, Option<u16>>>> =
+    std::sync::RwLock::new(None);
+
+/// Records a product's night session end (minutes from the evening's
+/// midnight; None without one).
+pub fn set_china_night(product: &str, end: Option<u16>) {
+    let mut nights = CHINA_NIGHTS.write().unwrap_or_else(|e| e.into_inner());
+    nights
+        .get_or_insert_with(Default::default)
+        .insert(product.to_string(), end);
+}
+
+/// `EXCHANGE.product` of a TianQin code: `SHFE.rb2505`, `KQ.m@SHFE.rb` and
+/// `KQ.i@SHFE.rb` are all `SHFE.rb`.
+pub fn china_product(code: &str) -> Option<String> {
+    let code = code.rsplit_once('@').map_or(code, |(_, c)| c);
+    let (ex, c) = code.split_once('.')?;
+    let n = c.find(|ch: char| !ch.is_ascii_alphabetic()).unwrap_or(c.len());
+    (n > 0).then(|| format!("{ex}.{}", &c[..n]))
+}
+
+impl ChinaHours {
+    /// A TianQin code's hours: CFFEX's by product; the others' night from
+    /// `set_china_night`.
+    fn of(code: &str) -> ChinaHours {
+        let product = china_product(code).unwrap_or_default();
+        let day = match product.as_str() {
+            "CFFEX.TS" | "CFFEX.TF" | "CFFEX.T" | "CFFEX.TL" => ChinaDay::Bond,
+            p if p.starts_with("CFFEX.") => ChinaDay::StockIndex,
+            _ => ChinaDay::Commodity,
+        };
+        let night_end = if day == ChinaDay::Commodity {
+            let nights = CHINA_NIGHTS.read().unwrap_or_else(|e| e.into_inner());
+            nights
+                .as_ref()
+                .and_then(|n| n.get(&product).copied())
+                .unwrap_or(Some(23 * 60))
+        } else {
+            None
+        };
+        ChinaHours { day, night_end }
+    }
+
+    /// Trading day `d`'s windows (UTC ms, in order): the night session
+    /// from the trading day before, then the day session. None when `d`
+    /// doesn't trade.
+    fn windows(self, d: Date) -> Option<Vec<(i64, i64)>> {
+        let m = Market::ChinaFutures(self);
+        let trades = |d: Date| Venue::Shanghai.day(d).is_some();
+        if !trades(d) {
+            return None;
+        }
+        let at = |d: Date, mins: i32| {
+            let day = d.checked_add(jiff::Span::new().days(mins.div_euclid(1440))).ok()?;
+            let mins = mins.rem_euclid(1440);
+            local_ms(m, day, Time::constant((mins / 60) as i8, (mins % 60) as i8, 0, 0))
+        };
+        let mut out = Vec::new();
+        if let Some(end) = self.night_end {
+            // The trading day before, across a weekend only.
+            let mut prev = d.yesterday().ok()?;
+            while matches!(prev.weekday(), Weekday::Saturday | Weekday::Sunday) {
+                prev = prev.yesterday().ok()?;
+            }
+            if trades(prev) {
+                out.push((at(prev, 21 * 60)?, at(prev, end as i32)?));
+            }
+        }
+        for (o, c) in self.day.windows() {
+            out.push((
+                at(d, o.0 as i32 * 60 + o.1 as i32)?,
+                at(d, c.0 as i32 * 60 + c.1 as i32)?,
+            ));
+        }
+        Some(out)
+    }
+}
+
 impl Market {
     pub fn of(sym: &Symbol) -> Market {
+        // TQ:SHFE.rb2505: its product's hours.
+        if sym.exchange() == "TQ" {
+            return Market::ChinaFutures(ChinaHours::of(sym.ticker()));
+        }
         // IBKR:VOD.LSE trades where its listing does.
         if sym.exchange() == "IBKR"
             && let Some((_, venue)) = sym.ticker().rsplit_once('.')
@@ -227,6 +348,7 @@ impl Market {
             Market::Us | Market::Forex => "America/New_York",
             Market::India => "Asia/Kolkata",
             Market::Exchange(v) => v.days().tz,
+            Market::ChinaFutures(_) => "Asia/Shanghai",
             Market::Crypto | Market::Other => "UTC",
         };
         TimeZone::get(name).unwrap_or(TimeZone::UTC)
@@ -238,6 +360,12 @@ impl Market {
             Market::Us => Some((Time::constant(9, 30, 0, 0), Time::constant(16, 0, 0, 0))),
             Market::India => Some((Time::constant(9, 15, 0, 0), Time::constant(15, 30, 0, 0))),
             Market::Exchange(v) => Some((hm(v.days().open), hm(v.days().close))),
+            Market::ChinaFutures(h) => h
+                .day
+                .windows()
+                .first()
+                .zip(h.day.windows().last())
+                .map(|(o, c)| (hm(o.0), hm(c.1))),
             _ => None,
         }
     }
@@ -557,6 +685,9 @@ pub fn special_sessions(m: Market) -> Vec<(Date, i64, i64)> {
 /// A special session's trading windows on `d` (UTC ms), when it has more
 /// than one (a break between them).
 fn windows(m: Market, d: Date) -> Vec<(i64, i64)> {
+    if let Market::ChinaFutures(h) = m {
+        return h.windows(d).unwrap_or_default();
+    }
     if let Market::Exchange(v) = m {
         // A lunch break splits the day in two.
         let Some((open, close, Some((l0, l1)))) = v.day(d) else {
@@ -590,6 +721,9 @@ pub fn holiday(m: Market, d: Date) -> Option<&'static str> {
             .find(|(y, mo, da, _)| date(*y, *mo, *da) == d)
             .map(|(_, _, _, n)| *n),
         Market::Exchange(v) => v.holiday(d).map(|n| if n.is_empty() { "Market holiday" } else { n }),
+        Market::ChinaFutures(_) => Venue::Shanghai
+            .holiday(d)
+            .map(|n| if n.is_empty() { "Market holiday" } else { n }),
         _ => None,
     }
 }
@@ -656,6 +790,12 @@ fn local_ms(m: Market, d: Date, t: Time) -> Option<i64> {
 
 /// Today's (local date `d`) regular session as UTC ms, if it trades.
 fn session(m: Market, d: Date) -> Option<(i64, i64)> {
+    // A trading day's first open (its night session, the evening before)
+    // and its close.
+    if let Market::ChinaFutures(h) = m {
+        let w = h.windows(d)?;
+        return Some((w.first()?.0, w.last()?.1));
+    }
     if let Market::Exchange(v) = m {
         let (open, close, _) = v.day(d)?;
         return Some((local_ms(m, d, hm(open))?, local_ms(m, d, hm(close))?));
@@ -751,6 +891,11 @@ pub fn state(m: Market, t: i64) -> State {
                 .map(|z| z.timestamp().as_millisecond());
             State::Closed(open)
         }
+        Market::ChinaFutures(_) => match next_window(m, t) {
+            Some((a, _)) if t >= a => State::Open,
+            Some((a, _)) => State::Closed(Some(a)),
+            None => State::Closed(None),
+        },
         Market::Us | Market::India | Market::Exchange(_) => {
             let d = z.date();
             if let Some((o, c)) = session(m, d)
@@ -777,6 +922,22 @@ pub fn state(m: Market, t: i64) -> State {
             State::Closed(None)
         }
     }
+}
+
+/// China's futures: the trading window (a night session, or part of a day
+/// session) that holds `t` or comes next (UTC ms). None for other markets.
+pub fn next_window(m: Market, t: i64) -> Option<(i64, i64)> {
+    let Market::ChinaFutures(_) = m else { return None };
+    // The trading days whose windows may hold `t` or come next: a night
+    // session lies on the dates before its day.
+    let mut d = jiff::Timestamp::from_millisecond(t).ok()?.to_zoned(m.tz()).date();
+    for _ in 0..21 {
+        if let Some(w) = windows(m, d).into_iter().find(|(_, b)| t < *b) {
+            return Some(w);
+        }
+        d = d.tomorrow().ok()?;
+    }
+    None
 }
 
 /// US stocks' extended hours: pre-market and after-hours trading.
@@ -841,6 +1002,18 @@ pub fn session_day(m: Market, t: i64) -> Option<i64> {
     let d = z.date();
     let started = match m {
         Market::Us | Market::India | Market::Exchange(_) => session(m, d).is_some_and(|(open, _)| t >= open),
+        Market::ChinaFutures(_) => {
+            // The latest trading day whose session (from its night) has
+            // opened: Friday night's prices are Monday's.
+            let mut day = d.checked_add(jiff::Span::new().days(14)).ok()?;
+            for _ in 0..28 {
+                if session(m, day).is_some_and(|(open, _)| t >= open) {
+                    return Some(day.to_zoned(jiff::tz::TimeZone::UTC).ok()?.timestamp().as_millisecond());
+                }
+                day = day.yesterday().ok()?;
+            }
+            return None;
+        }
         Market::Crypto => true,
         _ => false,
     };
@@ -889,6 +1062,76 @@ pub fn closed_between(m: Market, from: i64, to: i64) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn china_futures_trade_their_products_sessions() {
+        let ms = |s: &str| s.parse::<jiff::Timestamp>().unwrap().as_millisecond();
+        let of = |id: &str| Market::of(&crate::Symbol::bare(id));
+        // TianQin gave gold's night: to 02:30.
+        set_china_night("SHFE.au", Some(26 * 60 + 30));
+        let (rb, au, index) = (of("TQ:KQ.m@SHFE.rb"), of("TQ:SHFE.au2602"), of("TQ:CFFEX.IF2612"));
+        assert_eq!(
+            rb,
+            Market::ChinaFutures(ChinaHours {
+                day: ChinaDay::Commodity,
+                night_end: Some(23 * 60)
+            })
+        );
+        assert_eq!(
+            of("TQ:CFFEX.T2603"),
+            Market::ChinaFutures(ChinaHours {
+                day: ChinaDay::Bond,
+                night_end: None
+            })
+        );
+        // Friday 11 Dec 2026 (Beijing = UTC+8): 22:00 in rebar's night session.
+        assert_eq!(state(rb, ms("2026-12-11T14:00:00Z")), State::Open);
+        // 23:30: closed until Monday's day session (its night was Friday's).
+        assert_eq!(
+            state(rb, ms("2026-12-11T15:30:00Z")),
+            State::Closed(Some(ms("2026-12-14T01:00:00Z")))
+        );
+        // Monday 10:20, the morning break: back at 10:30.
+        assert_eq!(
+            state(rb, ms("2026-12-14T02:20:00Z")),
+            State::Closed(Some(ms("2026-12-14T02:30:00Z")))
+        );
+        // Saturday 01:00: gold's Friday night goes on.
+        assert_eq!(state(au, ms("2026-12-11T17:00:00Z")), State::Open);
+        // Stock index futures: no night session; Monday 09:30.
+        assert_eq!(
+            state(index, ms("2026-12-11T13:30:00Z")),
+            State::Closed(Some(ms("2026-12-14T01:30:00Z")))
+        );
+        // No night before the National Day holiday: Wednesday 30 Sep, 22:00,
+        // is closed until Thursday 8 Oct, 09:00.
+        assert_eq!(
+            state(rb, ms("2026-09-30T14:00:00Z")),
+            State::Closed(Some(ms("2026-10-08T01:00:00Z")))
+        );
+        // Friday night's prices are Monday's daily bar.
+        assert_eq!(
+            session_day(rb, ms("2026-12-11T14:00:00Z")),
+            Some(ms("2026-12-14T00:00:00Z"))
+        );
+        // The daily bar closes at 15:00; the bond futures' at 15:15.
+        assert_eq!(
+            session_times(rb, date(2026, 12, 14)).map(|s| s.1),
+            Some(ms("2026-12-14T07:00:00Z"))
+        );
+        assert_eq!(
+            session_times(rb, date(2026, 12, 14)).map(|s| s.0),
+            Some(ms("2026-12-11T13:00:00Z"))
+        );
+        // 2027's Spring Festival: Thursday 4 Feb has no night; Monday 15 Feb.
+        assert_eq!(
+            state(rb, ms("2027-02-04T14:00:00Z")),
+            State::Closed(Some(ms("2027-02-15T01:00:00Z")))
+        );
+        assert_eq!(holiday(rb, date(2026, 10, 1)), Some("Market holiday"));
+        assert_eq!(china_product("KQ.i@CZCE.SR"), Some("CZCE.SR".into()));
+        assert_eq!(china_product("DCE.m2509"), Some("DCE.m".into()));
+    }
 
     /// IBKR:AAPL is a US stock (EXT, sessions, holidays); the regular
     /// session is 09:30 to 16:00 New York on trading days.

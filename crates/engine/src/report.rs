@@ -216,8 +216,9 @@ fn trade_excursions(b: &Broker) -> ((f64, f64), (f64, f64)) {
     for l in &b.lots {
         let dir = if l.long { 1.0 } else { -1.0 };
         let (best, worst) = if l.long { (l.hi, l.lo) } else { (l.lo, l.hi) };
-        let worst = ((worst - l.price) * l.qty * dir).min(0.0);
-        let best = ((best - l.price) * l.qty * dir).max(0.0);
+        let pv = b.props.point_value;
+        let worst = ((worst - l.price) * l.qty * dir * pv).min(0.0);
+        let best = ((best - l.price) * l.qty * dir * pv).max(0.0);
         see(e, peak, trough, worst, best, l.commission);
     }
     (dd, ru)
@@ -333,7 +334,7 @@ impl Report {
                 } else {
                     b.props.margin_short
                 };
-                p.abs() * bars[i].close * pct / 100.0
+                p.abs() * bars[i].close * b.props.point_value * pct / 100.0
             })
             .collect();
         let used: Vec<f64> = margins.iter().cloned().filter(|m| *m > 0.0).collect();

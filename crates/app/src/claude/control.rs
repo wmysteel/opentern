@@ -1582,6 +1582,7 @@ impl App {
             &opentern_engine::merge_json(&props, &over),
             self.chart.symbol.tick_size,
             crate::pine_host::min_qty_of(&self.chart.symbol),
+            opentern_core::point_value(&self.chart.symbol.id),
         );
         pretty(&json!({
             "file": file,

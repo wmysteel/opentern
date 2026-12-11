@@ -142,7 +142,7 @@ pub fn compile(lang: Arc<dyn Lang>, src: &str, file: &str, syminfo: SymInfo) -> 
         &decl,
         props
             .as_ref()
-            .map(|p| Props::from_json(p, syminfo.mintick, syminfo.mincontract())),
+            .map(|p| Props::from_json(p, syminfo.mintick, syminfo.mincontract(), syminfo.point_value)),
         syminfo.clone(),
     )));
     if let Some(h) = &mut host {
@@ -238,7 +238,7 @@ impl ScriptStudy {
         let props = c
             .props
             .as_ref()
-            .map(|p| Props::from_json(p, c.syminfo.mintick, c.syminfo.mincontract()));
+            .map(|p| Props::from_json(p, c.syminfo.mintick, c.syminfo.mincontract(), c.syminfo.point_value));
         let host = Some(Box::new(HostState::new(&c.decl, props, c.syminfo.clone())));
         let mut s = ScriptStudy {
             vm: None,

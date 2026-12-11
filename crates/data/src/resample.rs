@@ -255,6 +255,8 @@ pub fn choose_base(tf: Timeframe, natives: &[Timeframe]) -> Option<Timeframe> {
     }
     let fits = |b: &Timeframe| match (tf.unit, b.unit) {
         (Unit::Month, Unit::Month) => tf.count.is_multiple_of(b.count),
+        // A source without months (TianQin's longest is 28 days): from days.
+        (Unit::Month, Unit::Day) => b.count == 1,
         (Unit::Month, _) => false,
         (Unit::Week, Unit::Week) => tf.count.is_multiple_of(b.count),
         (Unit::Week | Unit::Day, Unit::Day) => {
@@ -702,6 +704,10 @@ mod tests {
         assert_eq!(choose_base(tf("2W"), &natives), Some(tf("1W")));
         assert_eq!(choose_base(tf("3M"), &natives), Some(tf("1M")));
         assert_eq!(choose_base(tf("4h"), &natives), Some(tf("4h")));
+        // No months: built from days.
+        let no_months: Vec<Timeframe> = ["1m", "1h", "1D", "1W"].into_iter().map(tf).collect();
+        assert_eq!(choose_base(tf("1M"), &no_months), Some(tf("1D")));
+        assert_eq!(choose_base(tf("3M"), &no_months), Some(tf("1D")));
         // Yahoo's: whole hours come from 1h (2 years kept), not 90m (60 days).
         let yahoo: Vec<Timeframe> = ["1m", "2m", "5m", "15m", "30m", "90m", "1h", "1D", "1W", "1M"]
             .into_iter()

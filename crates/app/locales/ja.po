@@ -298,6 +298,9 @@ msgstr "口座"
 msgid "Account ID"
 msgstr "口座ID"
 
+msgid "Account name"
+msgstr ""
+
 msgid "Account settings"
 msgstr "口座設定"
 
@@ -348,6 +351,10 @@ msgstr "ウォッチリストに追加"
 
 msgid "Add to watchlist (Shift+Enter)"
 msgstr "ウォッチリストに追加 (Shift+Enter)"
+
+#, message
+msgid "Add your TianQin account in Settings → Data providers to see TianQin prices."
+msgstr ""
 
 #, message
 msgid "Add {0}"
@@ -1270,6 +1277,9 @@ msgstr "こどもの日"
 msgid "Chime"
 msgstr "チャイム"
 
+msgid "China futures"
+msgstr ""
+
 msgid "Choose a Fib's levels with Levels on its bar, and save any drawing's style as a template."
 msgstr "Fib のバーの「水準」で水準を選び、どの描画のスタイルもテンプレートとして保存できます。"
 
@@ -1387,6 +1397,9 @@ msgstr "確定足のみ"
 #, message
 msgid "Closed {0}."
 msgstr "{0}を決済しました。"
+
+msgid "Closed|market"
+msgstr ""
 
 msgid "Closer to TradingView"
 msgstr "TradingView にさらに近く"
@@ -3582,6 +3595,9 @@ msgstr ""
 msgid "Main chart"
 msgstr "メインチャート"
 
+msgid "Main|contract"
+msgstr ""
+
 msgid "Majority Rule"
 msgstr "多数決ルール"
 
@@ -4106,6 +4122,9 @@ msgstr "次回のリバランス: {0}(4月1日と10月1日)。"
 msgid "Next workspace"
 msgstr "次のワークスペース"
 
+msgid "Next|contract"
+msgstr ""
+
 msgid "Nine languages besides English. It follows your system's; pick another in Settings → General → Language."
 msgstr "英語のほかに9言語に対応しました。システムの言語に従い、設定 → 一般 → 言語で変更できます。"
 
@@ -4566,6 +4585,9 @@ msgstr "Opentern {0}はサイドのバーからインストールできます。
 msgid "Opentern {version}"
 msgstr ""
 
+msgid "Open|market"
+msgstr ""
+
 msgid "Open|price"
 msgstr "始値"
 
@@ -5013,6 +5035,9 @@ msgstr "価格とポジションサイズ"
 
 msgid "Prices are asked for every 5 minutes while a market is closed, and Opentern backs off when Yahoo limits requests."
 msgstr "市場が閉まっている間は 5 分ごとに価格を取得し、Yahoo がリクエストを制限したときは Opentern が間隔をあけます。"
+
+msgid "Prices from China's futures exchanges with a TianQin account (a free one is enough): sign up at shinnytech.com. Use symbols like TQ:SHFE.rb2505, TQ:KQ.m@SHFE.rb (main) or TQ:KQ.i@SHFE.rb (index)."
+msgstr ""
 
 msgid "Prices since {0}"
 msgstr "{0}からの価格"
@@ -6762,6 +6787,20 @@ msgid "Thursday"
 msgstr "木曜日"
 
 #, message
+msgid "TianQin can't use a proxy. Clear the proxy in Settings → General to see TianQin prices."
+msgstr ""
+
+#, message
+msgid "TianQin couldn't start."
+msgstr ""
+
+msgid "TianQin refused the account name or password. Check them and save again."
+msgstr ""
+
+msgid "TianQin · China futures"
+msgstr ""
+
+#, message
 msgid "Tick members of {0}"
 msgstr "{0}の構成銘柄を選択"
 
@@ -7605,6 +7644,10 @@ msgstr "リセットする"
 msgid "Your Fib levels and drawing templates"
 msgstr "Fib の水準と描画テンプレート"
 
+#, message
+msgid "Your TianQin account has no access to this symbol."
+msgstr ""
+
 msgid "Your address"
 msgstr "自分のアドレス"
 
@@ -7851,6 +7894,10 @@ msgstr "{0}に試す値がありません。"
 #, message
 msgid "{0} has unsaved changes: close again to discard them."
 msgstr "{0}に未保存の変更があります。もう一度閉じると破棄します。"
+
+#, message
+msgid "{0} isn't a TianQin symbol."
+msgstr ""
 
 msgid "{0} isn't installed"
 msgstr "{0}はインストールされていません"
