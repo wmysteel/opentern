@@ -22,3 +22,4 @@ PR-handling.md
 
 # Shelved features kept for later (not shipped; see each folder's README).
 /shelved/
+__pycache__/
