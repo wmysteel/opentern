@@ -727,7 +727,6 @@ pub(crate) fn provider_for(sym: &Symbol, demo: bool) -> Arc<dyn Provider> {
             Arc::new(crate::alpaca::Alpaca::new(&k, &s, sip))
         }
         crate::tqsdk::EXCHANGE => match &c.tqsdk {
-            _ if opentern_core::net::typed().is_some() => Arc::new(Missing(crate::tqsdk::NO_PROXY.into())),
             Some((user, password)) => Arc::new(crate::tqsdk::Tq::new(user, password)),
             None => Arc::new(Missing(crate::tqsdk::NO_ACCOUNT.into())),
         },
@@ -910,6 +909,11 @@ fn daily_snapshot(sym: &Symbol) -> Option<crate::pricefeed::Snapshot> {
 /// Last price and previous close from the source's daily bars (for
 /// sources without a quote API).
 fn daily_quote(sym: &Symbol) -> Option<(f64, f64)> {
+    // TianQin's own quote: its daily window would stay open for good.
+    if sym.exchange() == crate::tqsdk::EXCHANGE {
+        let (user, password) = creds().read().unwrap_or_else(|e| e.into_inner()).tqsdk.clone()?;
+        return crate::tqsdk::Tq::new(&user, &password).quote(sym);
+    }
     let p = provider_for(sym, false);
     let bars = p.latest(sym, Timeframe::parse("1D")?, 2).ok()?;
     let last = bars.last()?;
@@ -1482,6 +1486,8 @@ const QUOTE_SHUT: i64 = 300_000;
 fn keyed_every(sym: &Symbol) -> i64 {
     match sym.exchange() {
         "OANDA" => 10_000,
+        // TianQin's quotes are pushed to it: asking reads memory.
+        crate::tqsdk::EXCHANGE => 1_000,
         _ => QUOTE_EVERY,
     }
 }
@@ -1847,6 +1853,13 @@ fn rank(s: &Symbol, q: &str) -> Option<u32> {
     // finds XYZ_GOLDUSDC.P as it finds GOLDUSDT.
     if s.exchange() == "HYPERLIQUID"
         && let Some((_, rest)) = t.split_once('_')
+    {
+        t = rest.to_string();
+    }
+    // A TianQin symbol ranks by its contract: "RB" finds KQ.m@SHFE.rb (and
+    // its index), "RB2505" finds SHFE.rb2505.
+    if s.exchange() == crate::tqsdk::EXCHANGE
+        && let Some((_, rest)) = t.rsplit_once('.')
     {
         t = rest.to_string();
     }
@@ -2466,8 +2479,7 @@ fn search_worker(dir: PathBuf, demo: bool, rx: Receiver<(u64, String, SearchFilt
             let ibkr =
                 want_ex.as_deref() == Some("IBKR") && creds().read().unwrap_or_else(|e| e.into_inner()).ibkr.is_some();
             let tq = want_ex.as_deref() == Some(crate::tqsdk::EXCHANGE)
-                && creds().read().unwrap_or_else(|e| e.into_inner()).tqsdk.is_some()
-                && opentern_core::net::typed().is_none();
+                && creds().read().unwrap_or_else(|e| e.into_inner()).tqsdk.is_some();
             let network = !asks.is_empty()
                 || (!demo && (ibkr || tq || want_ex.as_deref() == Some(opentern_core::b3::EXCHANGE) || asks_yahoo(&f)));
             out.send(Event::Search {
@@ -2502,6 +2514,16 @@ mod tests {
         };
         assert!(!yahoo_routed(&s));
         assert_eq!(delayed_minutes(&s), None);
+    }
+
+    #[test]
+    fn tianqin_symbols_rank_by_their_contract() {
+        let main = Symbol::bare("TQ:KQ.m@SHFE.rb");
+        let contract = Symbol::bare("TQ:SHFE.rb2505");
+        assert_eq!(rank(&main, "RB"), Some(0));
+        assert_eq!(rank(&contract, "RB2505"), Some(0));
+        // Its product starts it, not "contains" (70) as in SHFE.RB2505.
+        assert!(rank(&contract, "RB").is_some_and(|r| r < 70));
     }
 
     fn pair(id: &str) -> Symbol {

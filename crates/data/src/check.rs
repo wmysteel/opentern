@@ -76,11 +76,7 @@ impl Keyed {
             },
             Keyed::Tqsdk => {
                 let (u, p) = c.tqsdk.as_ref()?;
-                if opentern_core::net::typed().is_some() {
-                    Some(Problem::Other(crate::tqsdk::NO_PROXY.into()))
-                } else {
-                    done(crate::tqsdk::Tq::new(u, p).check())
-                }
+                done(crate::tqsdk::Tq::new(u, p).check())
             }
         })
     }
