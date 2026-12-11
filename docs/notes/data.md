@@ -822,8 +822,12 @@ workspace settings (`tq_user`), password in the keychain (`tqsdk-password`).
   ours, one connection.
 - **Hours** (`calendar::Market::ChinaFutures(ChinaHours)`): Shanghai's
   trading days (`Venue::Shanghai`'s holidays: China's exchanges share
-  them; known to the end of 2026, add 2027's with
-  `scripts/exchange-holidays.py` once announced). Day session by product:
+  them; known to the end of 2027: exchange_calendars stops at 2026, so
+  2027's come from TianQin's `trading_calendar()` through `EXTRA_HOLIDAYS`
+  and `EXTRA_UNTIL` in `scripts/exchange-holidays.py`; drop them once the
+  project has 2027). The Calendar widget lists the market as China futures
+  (commodities' hours, night to 23:00; `sessions::market_window` asks
+  `calendar::next_window`, so a night counts as the next day's session). Day session by product:
   commodities 09:00–10:15, 10:30–11:30, 13:30–15:00; CFFEX's stock index
   futures 09:30–11:30, 13:00–15:00, its bond futures (TS, TF, T, TL) to
   15:15. A trading day's night session runs from 21:00 on the trading day

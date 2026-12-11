@@ -891,20 +891,11 @@ pub fn state(m: Market, t: i64) -> State {
                 .map(|z| z.timestamp().as_millisecond());
             State::Closed(open)
         }
-        Market::ChinaFutures(_) => {
-            // The trading days whose windows may hold `t` or come next: a
-            // night session lies on the dates before its day.
-            let mut d = z.date();
-            for _ in 0..21 {
-                for (a, b) in windows(m, d) {
-                    if t < b {
-                        return if t >= a { State::Open } else { State::Closed(Some(a)) };
-                    }
-                }
-                d = d.tomorrow().unwrap_or(d);
-            }
-            State::Closed(None)
-        }
+        Market::ChinaFutures(_) => match next_window(m, t) {
+            Some((a, _)) if t >= a => State::Open,
+            Some((a, _)) => State::Closed(Some(a)),
+            None => State::Closed(None),
+        },
         Market::Us | Market::India | Market::Exchange(_) => {
             let d = z.date();
             if let Some((o, c)) = session(m, d)
@@ -931,6 +922,22 @@ pub fn state(m: Market, t: i64) -> State {
             State::Closed(None)
         }
     }
+}
+
+/// China's futures: the trading window (a night session, or part of a day
+/// session) that holds `t` or comes next (UTC ms). None for other markets.
+pub fn next_window(m: Market, t: i64) -> Option<(i64, i64)> {
+    let Market::ChinaFutures(_) = m else { return None };
+    // The trading days whose windows may hold `t` or come next: a night
+    // session lies on the dates before its day.
+    let mut d = jiff::Timestamp::from_millisecond(t).ok()?.to_zoned(m.tz()).date();
+    for _ in 0..21 {
+        if let Some(w) = windows(m, d).into_iter().find(|(_, b)| t < *b) {
+            return Some(w);
+        }
+        d = d.tomorrow().ok()?;
+    }
+    None
 }
 
 /// US stocks' extended hours: pre-market and after-hours trading.
@@ -1115,6 +1122,11 @@ mod tests {
         assert_eq!(
             session_times(rb, date(2026, 12, 14)).map(|s| s.0),
             Some(ms("2026-12-11T13:00:00Z"))
+        );
+        // 2027's Spring Festival: Thursday 4 Feb has no night; Monday 15 Feb.
+        assert_eq!(
+            state(rb, ms("2027-02-04T14:00:00Z")),
+            State::Closed(Some(ms("2027-02-15T01:00:00Z")))
         );
         assert_eq!(holiday(rb, date(2026, 10, 1)), Some("Market holiday"));
         assert_eq!(china_product("KQ.i@CZCE.SR"), Some("CZCE.SR".into()));

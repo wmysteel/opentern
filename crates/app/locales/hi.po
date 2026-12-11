@@ -1277,6 +1277,9 @@ msgstr "बाल दिवस"
 msgid "Chime"
 msgstr "घंटी"
 
+msgid "China futures"
+msgstr ""
+
 msgid "Choose a Fib's levels with Levels on its bar, and save any drawing's style as a template."
 msgstr "Fib की पट्टी पर स्तर से उसके स्तर चुनें, और किसी भी ड्रॉइंग की शैली को टेम्पलेट के रूप में सहेजें।"
 

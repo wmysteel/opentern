@@ -1277,6 +1277,9 @@ msgstr "Día del Niño"
 msgid "Chime"
 msgstr "Campanilla"
 
+msgid "China futures"
+msgstr ""
+
 msgid "Choose a Fib's levels with Levels on its bar, and save any drawing's style as a template."
 msgstr "Elige los niveles de un Fib con Niveles en su barra y guarda el estilo de cualquier dibujo como plantilla."
 

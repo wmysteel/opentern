@@ -877,6 +877,20 @@ pub(crate) const CAL_MARKETS: &[CalMarket] = {
             "hk",
             AP,
         ),
+        // China's futures: commodities' hours with the most common night
+        // (to 23:00); a product's own are on its chart.
+        m(
+            "china_futures",
+            M::ChinaFutures(opentern_core::calendar::ChinaHours {
+                day: opentern_core::calendar::ChinaDay::Commodity,
+                night_end: Some(23 * 60),
+            }),
+            "China futures",
+            "China futures",
+            "SHFE · DCE · CZCE · CFFEX · INE · GFEX",
+            "cn",
+            AP,
+        ),
         m(
             "shanghai",
             M::Exchange(V::Shanghai),

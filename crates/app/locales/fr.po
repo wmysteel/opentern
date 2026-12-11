@@ -1277,6 +1277,9 @@ msgstr "Fête des enfants"
 msgid "Chime"
 msgstr "Carillon"
 
+msgid "China futures"
+msgstr ""
+
 msgid "Choose a Fib's levels with Levels on its bar, and save any drawing's style as a template."
 msgstr "Choisissez les niveaux d'un Fib avec Niveaux dans sa barre, et enregistrez le style de n'importe quel tracé comme modèle."
 

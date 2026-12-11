@@ -1277,6 +1277,9 @@ msgstr "儿童节"
 msgid "Chime"
 msgstr "钟声"
 
+msgid "China futures"
+msgstr "中国期货"
+
 msgid "Choose a Fib's levels with Levels on its bar, and save any drawing's style as a template."
 msgstr "在 Fib 工具栏上点「价位」选择它的价位，并可把任何绘图的样式存为模板。"
 
@@ -1386,7 +1389,7 @@ msgid "Close workspace"
 msgstr "关闭工作区"
 
 msgid "Closed"
-msgstr "休市"
+msgstr "闭市"
 
 msgid "Closed bars"
 msgstr "仅已收盘的 K 线"
@@ -3663,7 +3666,7 @@ msgid "Market caps didn't load, so every tile is the same size"
 msgstr "市值未能加载，因此所有方块大小相同"
 
 msgid "Market closed{when}"
-msgstr "休市{when}"
+msgstr "闭市{when}"
 
 msgid "Market holiday"
 msgstr "市场假日"
@@ -5034,7 +5037,7 @@ msgid "Prices are asked for every 5 minutes while a market is closed, and Opente
 msgstr "休市期间每 5 分钟获取一次价格，Yahoo 限制请求时 Opentern 会主动退让。"
 
 msgid "Prices from China's futures exchanges with a TianQin account (a free one is enough): sign up at shinnytech.com. Use symbols like TQ:SHFE.rb2505, TQ:KQ.m@SHFE.rb (main) or TQ:KQ.i@SHFE.rb (index)."
-msgstr "用天勤账号（免费版即可）获取国内期货交易所行情，在 shinnytech.com 开通。合约代码如 TQ:SHFE.rb2505、TQ:KQ.m@SHFE.rb（主连）或 TQ:KQ.i@SHFE.rb（指数）。"
+msgstr "用天勤账号（免费版即可）获取中国期货交易所行情，在 shinnytech.com 开通。合约代码如 TQ:SHFE.rb2505、TQ:KQ.m@SHFE.rb（主连）或 TQ:KQ.i@SHFE.rb（指数）。"
 
 msgid "Prices since {0}"
 msgstr "{0} 起的价格"
@@ -6795,7 +6798,7 @@ msgid "TianQin refused the account name or password. Check them and save again."
 msgstr "天勤拒绝了账号或密码。请检查后重新保存。"
 
 msgid "TianQin · China futures"
-msgstr "天勤 · 国内期货"
+msgstr "天勤 · 中国期货"
 
 #, message
 msgid "Tick members of {0}"
