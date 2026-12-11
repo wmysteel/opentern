@@ -1242,7 +1242,7 @@ msgstr ""
 msgid "Check for updates"
 msgstr ""
 
-msgid "Check for updates when Opentern starts"
+msgid "Check for updates automatically"
 msgstr ""
 
 msgid "Check that both screens show this code."
@@ -2340,6 +2340,9 @@ msgstr ""
 msgid "Every index (Esc)"
 msgstr ""
 
+msgid "Every perpetual on Binance, Bybit, OKX and Hyperliquid has an open interest ticker, as on TradingView. Search for \"BTC OI\", or add the Open Interest indicator."
+msgstr ""
+
 msgid "Every price alert shows as a tag on the scale: click it to edit, drag it to move, Ctrl+Z if it moved by accident. The Alerts panel lists alerts by their message."
 msgstr ""
 
@@ -2813,6 +2816,15 @@ msgstr ""
 msgid "History|alerts"
 msgstr ""
 
+msgid "Hold Shift for straight lines, and Ctrl (Cmd on a Mac) to flip the magnet for a moment. Change both in Settings → Keyboard shortcuts."
+msgstr ""
+
+msgid "Hold for magnet"
+msgstr ""
+
+msgid "Hold for straight lines"
+msgstr ""
+
 msgid "Holi"
 msgstr ""
 
@@ -3024,6 +3036,12 @@ msgid "Interval"
 msgstr ""
 
 msgid "Intervals"
+msgstr ""
+
+msgid "Invert"
+msgstr ""
+
+msgid "Invert scale"
 msgstr ""
 
 msgid "It can look up market holidays, dividends, splits and earnings, and read the order book."
@@ -3554,6 +3572,9 @@ msgstr ""
 
 #, message
 msgid "Made {name}."
+msgstr ""
+
+msgid "Magnet mode"
 msgstr ""
 
 msgid "Magnet mode: snap to open, high, low, close"
@@ -4176,6 +4197,10 @@ msgstr ""
 msgid "No new prices for {0}"
 msgstr ""
 
+#, message
+msgid "No open interest for this symbol."
+msgstr ""
+
 msgid "No open positions."
 msgstr ""
 
@@ -4464,6 +4489,9 @@ msgstr ""
 msgid "Open in your file manager"
 msgstr ""
 
+msgid "Open interest"
+msgstr ""
+
 msgid "Open on the chart"
 msgstr ""
 
@@ -4526,6 +4554,9 @@ msgid "Opentern is up to date"
 msgstr ""
 
 msgid "Opentern isn't allowed to replace itself where it's installed."
+msgstr ""
+
+msgid "Opentern now looks for a new release every 6 hours, not only when it starts."
 msgstr ""
 
 msgid "Opentern {0}"
@@ -5906,6 +5937,9 @@ msgstr ""
 msgid "Sharpe ratio"
 msgstr ""
 
+msgid "Shift and Ctrl while drawing"
+msgstr ""
+
 msgid "Short"
 msgstr ""
 
@@ -6975,6 +7009,9 @@ msgstr ""
 msgid "Turn pre-market and after hours on in Chart settings. They now also come from Interactive Brokers and Alpaca."
 msgstr ""
 
+msgid "Turn the price scale upside down from its right-click menu, or with Alt I."
+msgstr ""
+
 msgid "Turnover"
 msgstr ""
 
@@ -7069,6 +7106,9 @@ msgid "Update Antigravity to see your usage here."
 msgstr ""
 
 msgid "Update available"
+msgstr ""
+
+msgid "Update checks while it's open"
 msgstr ""
 
 msgid "Update failed"

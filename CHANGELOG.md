@@ -6,6 +6,24 @@
 - **China's futures through TianQin.** Add your TianQin account (a free one is enough; sign up at shinnytech.com) in Settings → Data providers, then search for a product (rb) or its name (螺纹): every live contract, the main contract (TQ:KQ.m@SHFE.rb) and the product's index (TQ:KQ.i@SHFE.rb) are there. Watchlists show TianQin's latest price every second, the day's change counted from the previous settlement. Each product keeps its own hours: the day session with its breaks, its night session (to 23:00, 01:00 or 02:30, or none), and China's holidays, with no night session before one, so a chart says when the market is open and when it opens next. Contracts go by their Chinese names (螺纹指数) on the chart, its tab and in watchlists, and each product's main contract is tagged 主 and the next one 次 in watchlists, search and the chart's legend. Their bars carry open interest: add the Open Interest indicator to see it in a pane under the chart.
 - **The chart says whether its market is open.** After the dot in the legend, Open or Closed in words (hover it for when it opens next). Charts show TianQin's latest 10,000 bars of each interval (a free account can't download older history) and update live, night sessions included. TianQin can't use a proxy: while one is set in Settings, TianQin's charts say so.
 
+## 0.3.21 (2026-12-11)
+
+Open interest tickers for every perpetual, an upside-down price scale, Shift and Ctrl while drawing, and update checks every 6 hours while Opentern stays open.
+
+### New
+- **Open interest.** Every perpetual on Binance, Bybit, OKX and Hyperliquid has an open interest ticker, named as on TradingView: BTCUSDT.P_OI. Search for "BTC OI" to chart one, or add the new Open Interest indicator (under Volume) to a perpetual's chart to see it below the price. Binance and Bybit count it in coins, OKX and Hyperliquid in dollars, as TradingView does, so scripts written there that read these tickers work here too. Bybit's goes back to 2020, Binance's a month and OKX's about 1,440 bars; Hyperliquid has no history, so Opentern records it while you watch. Thanks to the authors of issue #78.
+- **Invert scale.** Turn the price scale upside down, the highs at the bottom, from the price scale's right-click menu or with Alt I (as on TradingView). Drawings and indicators on the price scale flip with it; each chart keeps its own. From issue #80.
+- **Straight lines with Shift.** Hold Shift while drawing a trend line, channel, Fib or pattern and the line locks flat, upright or at 45°. Hold it while moving a drawing and it moves only straight across or straight up and down; a Shift-drag on an empty spot still measures. As on TradingView. From issue #80.
+- **Ctrl for the magnet.** Hold Ctrl (Cmd on a Mac) while drawing or moving a drawing's point to turn the magnet on for that moment, or off if it's on; the magnet button lights up to match. Magnet mode can also have a shortcut of its own. Both keys, and Shift for straight lines, can be changed in Settings → Keyboard shortcuts. From issue #80.
+
+### Changed
+- **Update checks while Opentern stays open.** Besides the check when it starts, Opentern now looks for a new release every 6 hours, so leaving it running for days no longer means missing an update. Settings → About → Check for updates automatically turns both off.
+
+### Fixed
+- **Typing fast to open symbol search keeps every letter.** When Opentern was busy, letters typed at once opened search with only the last one, and an arrow or Backspace typed with them still moved the chart or deleted a drawing. Now it all goes into the search (or the interval, or the indicator search after "/"). From issue #79.
+- **The screener, scripts reading other symbols and symbol maths** could miss a bar or two the exchange filled in late, until they asked again. From issue #81.
+- **Starting at login with a workspace folder of its own** works when the folder ends in a backslash on Windows (a drive like `D:\`), or was given as a relative path (`--data-dir ws`) on any system. From issue #79.
+
 ## 0.3.20 (2026-12-10)
 
 Trading sessions in the Calendar, moving indicators between panes, Bitfinex and Gemini, routine backups, reordering watchlists, switches for a strategy's lines, and smoother symbol switching that exchanges no longer block.

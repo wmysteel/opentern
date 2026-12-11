@@ -395,6 +395,21 @@ impl Tool {
         }
     }
 
+    /// The point a line's point `k` is straightened against (held Shift
+    /// locks it to steps of 45° from there): its neighbour along the
+    /// line. Only tools whose points are joined by lines; a channel's and
+    /// a flat top's third point sets a width, not a line.
+    pub fn straight_from(self, k: usize) -> Option<usize> {
+        use Tool::*;
+        let joined = match self {
+            TrendLine | Ray | ExtendedLine | Arrow | FibRetracement | FibExtension | Path | Triangle | Abcd | Xabcd
+            | HeadShoulders | ElliottImpulse | ElliottCorrection | ElliottTriangle => true,
+            ParallelChannel | FlatTopBottom => k < 2,
+            _ => false,
+        };
+        joined.then(|| if k == 0 { 1 } else { k - 1 })
+    }
+
     /// Tools with a second colour on their bar: a fill, or (positions,
     /// volume profiles) the colour of their other side.
     pub fn two_colors(self) -> bool {
@@ -2356,7 +2371,7 @@ pub fn paint(p: &Painter, d: &Drawing, g: &Geo, sel: bool, bg: Color32) {
                 let look = profile_look(&d.style);
                 let width = ((x1 - x0) * 0.3).max(40.0);
                 super::profile::paint_profile(p, &prof, &look, &g.y, x0, width, false, (x0, x1));
-                let (top, bot) = (g.y.y(prof.lo + prof.step * prof.rows() as f64), g.y.y(prof.lo));
+                let (top, bot) = g.y.span(prof.lo + prof.step * prof.rows() as f64, prof.lo);
                 let frame = Rect::from_x_y_ranges(x0..=x1, top..=bot);
                 p.rect_stroke(
                     frame,
@@ -2899,7 +2914,7 @@ pub fn hit(d: &Drawing, g: &Geo, p: Pos2) -> Option<Part> {
         ArrowUp | ArrowDown if !pts.is_empty() => pts[0].distance(p) <= 16.0,
         AnchoredVwap => vwap_points(d, g).windows(2).any(|w| near_seg(w[0], w[1])),
         FixedRangeVolumeProfile | AnchoredVolumeProfile => range_profile(d, g).is_some_and(|(prof, x0, x1)| {
-            let (top, bot) = (g.y.y(prof.lo + prof.step * prof.rows() as f64), g.y.y(prof.lo));
+            let (top, bot) = g.y.span(prof.lo + prof.step * prof.rows() as f64, prof.lo);
             p.x >= x0 && p.x <= x1 && p.y >= top && p.y <= bot
         }),
         _ => false,
@@ -3154,6 +3169,7 @@ mod tests {
                 lo: 0.0,
                 hi: 10.0,
                 log: false,
+                invert: false,
             },
             rect: Rect::from_min_max(pos2(0.0, 0.0), pos2(1000.0, 100.0)),
             decimals: 2,

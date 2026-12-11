@@ -6,7 +6,8 @@ use egui::epaint::{Mesh, PathShape, PathStroke};
 use egui::{Color32, Painter, Pos2, Rect, Shape, Stroke, pos2};
 use opentern_series::study::LineStyle;
 
-/// Maps a pane's values to y and back (linear or log).
+/// Maps a pane's values to y and back (linear or log; inverted puts the
+/// low end at the top).
 #[derive(Clone, Copy, Debug)]
 pub struct YMap {
     pub top: f32,
@@ -14,6 +15,7 @@ pub struct YMap {
     pub lo: f64,
     pub hi: f64,
     pub log: bool,
+    pub invert: bool,
 }
 
 impl YMap {
@@ -29,14 +31,28 @@ impl YMap {
         let (lo, hi) = (self.t(self.lo), self.t(self.hi));
         let span = (hi - lo).max(1e-300);
         let f = (self.t(v) - lo) / span;
+        let f = if self.invert { 1.0 - f } else { f };
         let y = self.bottom as f64 - f * (self.bottom - self.top) as f64;
         // Keep far-off values drawable without overflowing.
         y.clamp(-1e6, 1e6) as f32
     }
 
+    /// Which way rising prices go on screen: -1 (up), or 1 on an
+    /// inverted scale. Marks over a bar's high go this way from it.
+    pub fn up(&self) -> f32 {
+        if self.invert { 1.0 } else { -1.0 }
+    }
+
+    /// The screen span from `a` to `b`, top first, whichever way the scale runs.
+    pub fn span(&self, a: f64, b: f64) -> (f32, f32) {
+        let (ya, yb) = (self.y(a), self.y(b));
+        (ya.min(yb), ya.max(yb))
+    }
+
     pub fn value(&self, y: f32) -> f64 {
         let (lo, hi) = (self.t(self.lo), self.t(self.hi));
         let f = (self.bottom - y) as f64 / (self.bottom - self.top).max(1.0) as f64;
+        let f = if self.invert { 1.0 - f } else { f };
         self.inv(lo + f * (hi - lo))
     }
 }
@@ -350,6 +366,22 @@ mod tests {
     use super::*;
 
     #[test]
+    fn spans_run_top_down_on_an_inverted_scale() {
+        let mut m = YMap {
+            top: 0.0,
+            bottom: 100.0,
+            lo: 10.0,
+            hi: 20.0,
+            log: false,
+            invert: false,
+        };
+        assert_eq!((m.span(18.0, 12.0), m.up()), ((20.0, 80.0), -1.0));
+        m.invert = true;
+        assert_eq!((m.span(18.0, 12.0), m.up()), ((20.0, 80.0), 1.0));
+        assert!(m.y(18.0) > m.y(12.0));
+    }
+
+    #[test]
     fn maps_round_trip() {
         let m = YMap {
             top: 0.0,
@@ -357,11 +389,19 @@ mod tests {
             lo: 10.0,
             hi: 20.0,
             log: false,
+            invert: false,
         };
         assert_eq!(m.y(10.0), 100.0);
         assert_eq!(m.y(20.0), 0.0);
         assert!((m.value(50.0) - 15.0).abs() < 1e-9);
         let l = YMap { log: true, ..m };
+        // Inverted: the low end at the top, and back again.
+        let i = YMap { invert: true, ..m };
+        assert_eq!(i.y(10.0), 0.0);
+        assert_eq!(i.y(20.0), 100.0);
+        assert!((i.value(i.y(13.0)) - 13.0).abs() < 1e-4);
+        let il = YMap { log: true, ..i };
+        assert!((il.value(il.y(13.0)) - 13.0).abs() < 1e-4);
         // Screen positions are f32, so round trips are good to ~1e-5.
         assert!((l.value(l.y(13.0)) - 13.0).abs() < 1e-4);
         let x = XMap {
