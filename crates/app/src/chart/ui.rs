@@ -1392,7 +1392,7 @@ pub fn show(
         painter.text(
             g.rect.center(),
             Align2::CENTER_CENTER,
-            format!("{}, {}", chart.symbol.ticker(), chart.tf.label()),
+            format!("{}, {}", chart.symbol.label(), chart.tf.label()),
             theme::display((g.rect.width() / 12.0).clamp(18.0, 56.0)),
             motion::with_alpha(t.text, if t.dark { 0.05 } else { 0.06 }),
         );
@@ -4241,13 +4241,13 @@ fn legend(
             // On a pane too narrow for the whole title, the exchange goes.
             let full = format!(
                 "{} · {} · {}",
-                chart.symbol.ticker(),
+                chart.symbol.label(),
                 chart.tf.label(),
                 chart.symbol.exchange()
             );
             let room = g.rect.right() - 6.0 - tpos.x;
             let title = if painter.layout_no_wrap(full.clone(), bold.clone(), pal.text).size().x + 24.0 > room {
-                format!("{} · {}", chart.symbol.ticker(), chart.tf.label())
+                format!("{} · {}", chart.symbol.label(), chart.tf.label())
             } else {
                 full
             };
@@ -4256,6 +4256,10 @@ fn legend(
             }
             let r = painter.text(tpos, Align2::LEFT_TOP, &title, bold.clone(), pal.text);
             let mut xx = r.right() + 10.0;
+            // A Chinese future's main or next contract.
+            if let Some(tag) = crate::widgets::contract_tag(&painter, t, xx - 2.0, r.center().y, &chart.symbol.id) {
+                xx = tag.right() + 8.0;
+            }
             // Market open or closed (not for crypto, which never closes,
             // nor a rate published once a day).
             let market = opentern_core::calendar::Market::of(&chart.symbol);
@@ -4307,6 +4311,15 @@ fn legend(
                         (tip, 14.0)
                     }
                 };
+                // The state in words after the dot.
+                let word = match state {
+                    opentern_core::calendar::State::Open => trc("market", "Open"),
+                    opentern_core::calendar::State::Closed(_) => trc("market", "Closed"),
+                };
+                let g = painter.layout_no_wrap(word.to_string(), theme::regular(11.5), col);
+                let gw = g.size().x;
+                painter.galley(pos2(xx + w, c.y - g.size().y / 2.0), g, col);
+                let w = w + gw + 4.0;
                 let hit = Rect::from_center_size(c + vec2((w - 14.0) / 2.0, 0.0), vec2(w, 14.0));
                 ui.interact(hit, ui.id().with("market-state"), Sense::hover())
                     .on_hover_text(tip);
@@ -5066,6 +5079,7 @@ mod tests {
             low: 98.0,
             close: 100.0,
             quote_volume: None,
+            open_interest: None,
             volume: 1.0,
         }
     }
@@ -5364,6 +5378,7 @@ mod tests {
                 low: 9.0 + i as f64,
                 close: 11.0 + i as f64,
                 quote_volume: None,
+                open_interest: None,
                 volume: 100.0,
             })
             .collect::<Vec<_>>();
@@ -5539,6 +5554,7 @@ plot(close, show_last=1, offset=-99999, trackprice=true)
             low: 6.0,
             close: 12.0,
             quote_volume: None,
+            open_interest: None,
             volume: 100.0,
         }];
         let rect = Rect::from_min_max(pos2(0.0, 0.0), pos2(100.0, 100.0));
@@ -5607,6 +5623,7 @@ plot(close, show_last=1, offset=-99999, trackprice=true)
             low: 6.0,
             close: 12.0,
             quote_volume: None,
+            open_interest: None,
             volume: 100.0,
         }];
         let rect = Rect::from_min_max(pos2(0.0, 0.0), pos2(100.0, 100.0));

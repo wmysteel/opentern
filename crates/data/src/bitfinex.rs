@@ -93,6 +93,7 @@ fn row(r: &serde_json::Value) -> Option<Bar> {
         low: num(r.get(4)?)?,
         volume: num(r.get(5)?)?,
         quote_volume: None,
+        open_interest: None,
     })
 }
 

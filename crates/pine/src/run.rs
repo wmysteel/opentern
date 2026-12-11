@@ -384,6 +384,7 @@ impl G {
             low: f64::NAN,
             close: f64::NAN,
             quote_volume: None,
+            open_interest: None,
             volume: f64::NAN,
         })
     }

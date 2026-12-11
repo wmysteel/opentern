@@ -16,6 +16,10 @@ pub struct Bar {
     /// Exact traded value in the quote currency; absent when not supplied.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub quote_volume: Option<f64>,
+    /// Open interest at the bar's close (futures: contracts held); absent
+    /// where the source has none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub open_interest: Option<f64>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -183,6 +187,17 @@ impl Symbol {
         self.id.split_once(':').map(|(_, t)| t).unwrap_or(&self.id)
     }
 
+    /// What the chart's tab, legend and watchlists call it: the ticker, or
+    /// for China's futures (TianQin's `TQ:`) their Chinese name (螺纹指数),
+    /// which says more than `KQ.i@SHFE.rb`.
+    pub fn label(&self) -> &str {
+        if self.exchange() == "TQ" && !self.description.is_empty() {
+            &self.description
+        } else {
+            self.ticker()
+        }
+    }
+
     /// Decimal places implied by the tick size (0.01 → 2).
     pub fn precision(&self) -> usize {
         // A currency pair saved before its step was known (0.01) still shows
@@ -249,6 +264,34 @@ pub fn hyperliquid_tick(px: f64, sz_decimals: i64) -> f64 {
         most
     };
     sig.max(most).min(1.0)
+}
+
+/// A Chinese futures contract's standing in its product, from TianQin's
+/// list (`set_contract_roles`): the main contract (主力, the one TianQin's
+/// main continuous follows) or the next (次主力, the most open interest
+/// after it, as of the last settlement).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ContractRole {
+    Main,
+    Next,
+}
+
+static ROLES: std::sync::RwLock<Option<std::collections::HashMap<String, ContractRole>>> = std::sync::RwLock::new(None);
+
+/// Every contract's role, by symbol id (`TQ:SHFE.rb2605`), replacing the
+/// last ones.
+pub fn set_contract_roles(roles: std::collections::HashMap<String, ContractRole>) {
+    *ROLES.write().unwrap_or_else(|e| e.into_inner()) = Some(roles);
+}
+
+/// A symbol's role, if it's a main or next contract.
+pub fn contract_role(id: &str) -> Option<ContractRole> {
+    ROLES
+        .read()
+        .unwrap_or_else(|e| e.into_inner())
+        .as_ref()?
+        .get(id)
+        .copied()
 }
 
 /// A currency pair's price step, as quoted by brokers (and TradingView):
@@ -736,6 +779,18 @@ impl SearchFilter {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn china_futures_go_by_their_chinese_name() {
+        let named = |id: &str, d: &str| Symbol {
+            description: d.into(),
+            ..Symbol::bare(id)
+        };
+        assert_eq!(named("TQ:KQ.i@SHFE.rb", "螺纹指数").label(), "螺纹指数");
+        // No name yet: the code; anyone else's: the ticker.
+        assert_eq!(named("TQ:SHFE.rb2605", "").label(), "SHFE.rb2605");
+        assert_eq!(named("NASDAQ:AAPL", "Apple Inc.").label(), "AAPL");
+    }
 
     #[test]
     fn search_filters_by_kind_exchange_and_type() {

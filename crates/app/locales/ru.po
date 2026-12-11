@@ -1395,6 +1395,9 @@ msgstr "Только закрытые бары"
 msgid "Closed {0}."
 msgstr "{0}: закрыто."
 
+msgid "Closed|market"
+msgstr ""
+
 msgid "Closer to TradingView"
 msgstr "Ближе к TradingView"
 
@@ -3568,6 +3571,9 @@ msgstr ""
 msgid "Main chart"
 msgstr "Основной график"
 
+msgid "Main|contract"
+msgstr ""
+
 msgid "Majority Rule"
 msgstr "Правило большинства"
 
@@ -4092,6 +4098,9 @@ msgstr "Следующая ребалансировка {0} (1 апреля и 1
 msgid "Next workspace"
 msgstr "Следующая рабочая область"
 
+msgid "Next|contract"
+msgstr ""
+
 msgid "Nine languages besides English. It follows your system's; pick another in Settings → General → Language."
 msgstr "Девять языков помимо английского. Язык берётся из системы; другой можно выбрать в разделе Настройки → Общие → Язык."
 
@@ -4413,6 +4422,9 @@ msgstr "Только {here}"
 msgid "Opacity"
 msgstr "Непрозрачность"
 
+msgid "Open Interest"
+msgstr ""
+
 msgid "Open Local Network settings"
 msgstr "Открыть настройки локальной сети"
 
@@ -4537,6 +4549,9 @@ msgid "Opentern {0} is ready to install from the rail."
 msgstr "Opentern {0} можно установить с боковой панели."
 
 msgid "Opentern {version}"
+msgstr ""
+
+msgid "Open|market"
 msgstr ""
 
 msgid "Open|price"

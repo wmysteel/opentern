@@ -1028,6 +1028,7 @@ mod tests {
                 low: c - 0.5,
                 close: c,
                 quote_volume: None,
+                open_interest: None,
                 volume: 10.0,
             })
             .collect()

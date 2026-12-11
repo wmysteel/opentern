@@ -233,6 +233,7 @@ mod tests {
                 low: 1.0,
                 close: 1.0,
                 quote_volume: None,
+                open_interest: None,
                 volume: 1.0,
             })
             .collect()
@@ -273,6 +274,7 @@ mod tests {
             low: 1.0,
             close: 1.0,
             quote_volume: None,
+            open_interest: None,
             volume: 1.0,
         };
         // US: regular sessions, 2 Feb 2026 to 1 Dec 2026 (the clock changes

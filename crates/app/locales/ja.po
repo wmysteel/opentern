@@ -1395,6 +1395,9 @@ msgstr "確定足のみ"
 msgid "Closed {0}."
 msgstr "{0}を決済しました。"
 
+msgid "Closed|market"
+msgstr ""
+
 msgid "Closer to TradingView"
 msgstr "TradingView にさらに近く"
 
@@ -3568,6 +3571,9 @@ msgstr ""
 msgid "Main chart"
 msgstr "メインチャート"
 
+msgid "Main|contract"
+msgstr ""
+
 msgid "Majority Rule"
 msgstr "多数決ルール"
 
@@ -4092,6 +4098,9 @@ msgstr "次回のリバランス: {0}(4月1日と10月1日)。"
 msgid "Next workspace"
 msgstr "次のワークスペース"
 
+msgid "Next|contract"
+msgstr ""
+
 msgid "Nine languages besides English. It follows your system's; pick another in Settings → General → Language."
 msgstr "英語のほかに9言語に対応しました。システムの言語に従い、設定 → 一般 → 言語で変更できます。"
 
@@ -4413,6 +4422,9 @@ msgstr "{here} のみ"
 msgid "Opacity"
 msgstr "不透明度"
 
+msgid "Open Interest"
+msgstr ""
+
 msgid "Open Local Network settings"
 msgstr "ローカルネットワーク設定を開く"
 
@@ -4537,6 +4549,9 @@ msgid "Opentern {0} is ready to install from the rail."
 msgstr "Opentern {0}はサイドのバーからインストールできます。"
 
 msgid "Opentern {version}"
+msgstr ""
+
+msgid "Open|market"
 msgstr ""
 
 msgid "Open|price"

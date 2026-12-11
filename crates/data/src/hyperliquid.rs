@@ -92,6 +92,7 @@ fn candle(k: &serde_json::Value) -> Option<Bar> {
         low: num(&k["l"])?,
         close: num(&k["c"])?,
         quote_volume: None,
+        open_interest: None,
         volume: num(&k["v"])?,
     })
 }

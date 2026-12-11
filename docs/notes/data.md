@@ -803,8 +803,14 @@ workspace settings (`tq_user`), password in the keychain (`tqsdk-password`).
   belongs to the next trading day). TianQin dates a day or week at 00:00
   Beijing time (Monday for weeks); like every source's they're stamped at
   00:00 UTC of that date (`bar`). Months come from days: `choose_base` now
-  builds months from 1D when a source has none. Open interest
-  (`open_oi`/`close_oi`) isn't kept yet: `Bar` has no field for it.
+  builds months from 1D when a source has none. **Open interest:**
+  `Bar::open_interest` (every source but TianQin leaves it None) is the
+  kline's `close_oi` (0 = unknown); a merged bar keeps the later one's
+  (`resample::merge`); Heikin Ashi passes it on, bricks don't. The bar
+  cache keeps it (`oi`; TianQin's bars saved before it went once:
+  `tq_open_interest`). The built-in Open Interest indicator plots it in a
+  pane. Pine has no `open_interest` variable and `_OI` symbols aren't
+  served yet.
 - **Proxy:** `tqsdk-rs` makes its own connections (reqwest, yawc), not
   through `opentern_core::net`. With a proxy typed in Settings, `Tq::worker`
   (every way to TianQin goes through it: charts, quotes, the list, search,
@@ -827,6 +833,17 @@ workspace settings (`tq_user`), password in the keychain (`tqsdk-password`).
   The daily bar closes at 15:00 (`session_times`); Friday night's prices
   are Monday's (`session_day`). The Calendar widget doesn't list China's
   futures yet.
+- **Names and roles:** `Symbol::label` gives China's futures their Chinese
+  name (螺纹指数) wherever the app names the chart's symbol (workspace pill,
+  top bar, legend, watermark, chart windows, watchlist rows); search keeps
+  ticker and name in their columns. **Main (主) and next (次) contracts**
+  (`opentern_core::contract_role`, set from each list by `tqsdk::roles`):
+  the main is what each `KQ.m@` follows (its `underlying_symbol`), the next
+  the product's contract with the most open interest at the last settlement
+  after it (`pre_open_interest`; TianQin has no "next" of its own). Their
+  tag (`widgets::contract_tag`: the main tinted in `warn`, the next
+  outlined) follows the name in watchlists, search and the legend. Checked
+  11 Dec 2026: rb2705 main, rb2703 next; IF2612 main, IF2703 next.
 - **Not Yahoo's:** `TQ` is in `hub::yahoo_routed`'s list of other
   sources, so no "Delayed 10 min" badge (that's Yahoo's futures).
 - **Quotes** (watchlists, search's rows): `hub::daily_quote` reads the

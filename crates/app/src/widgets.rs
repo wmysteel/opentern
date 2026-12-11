@@ -1269,6 +1269,31 @@ pub fn filled_star(p: &egui::Painter, c: egui::Pos2, r: f32, color: Color32) {
     );
 }
 
+/// The main (主) or next (次) contract's tag after a Chinese future's
+/// ticker, its left edge at `x`, centred on `y`: the main one tinted in
+/// the warning colour, the next one outlined and quiet. None for any other
+/// symbol. Its rect, to put what follows after it.
+pub fn contract_tag(p: &egui::Painter, t: &Theme, x: f32, y: f32, id: &str) -> Option<Rect> {
+    let role = opentern_core::contract_role(id)?;
+    let (text, color) = match role {
+        opentern_core::ContractRole::Main => (crate::i18n::trc("contract", "Main"), t.warn),
+        opentern_core::ContractRole::Next => (crate::i18n::trc("contract", "Next"), t.text2),
+    };
+    let g = p.layout_no_wrap(text.to_string(), theme::regular(11.0), color);
+    let r = Rect::from_min_size(egui::pos2(x, y - g.size().y / 2.0 - 1.0), g.size() + vec2(8.0, 2.0));
+    match role {
+        opentern_core::ContractRole::Main => p.rect_filled(r, CornerRadius::same(4), color.gamma_multiply(0.14)),
+        opentern_core::ContractRole::Next => p.rect_stroke(
+            r,
+            CornerRadius::same(4),
+            Stroke::new(1.0, color.gamma_multiply(0.5)),
+            egui::StrokeKind::Inside,
+        ),
+    };
+    p.galley(r.min + vec2(4.0, 1.0), g, color);
+    Some(r)
+}
+
 /// An icon button like `tool_button` whose icon turns while
 /// `spinning`.
 pub fn spin_button(ui: &mut Ui, t: &Theme, glyph: &str, tip: &str, spinning: bool) -> egui::Response {

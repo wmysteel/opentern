@@ -1666,6 +1666,7 @@ mod tests {
             low: c,
             close: c,
             quote_volume: None,
+            open_interest: None,
             volume: 1.0,
         };
         for (session, id) in &sessions {

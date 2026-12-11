@@ -1198,15 +1198,22 @@ impl App {
                         ui.data_mut(|d| d.insert_temp(right_id, rect.right()));
                         let name_font = theme::medium(13.0);
                         self.logos.paint(p, t, s, pos2(rect.left() + 25.0, y), 9.0);
-                        let room = name_right - rect.left() - 40.0;
-                        let name = crate::format::elide_to(p, s.ticker(), &name_font, room);
-                        p.text(
+                        // A Chinese future's main or next contract: its tag after the name.
+                        let tag = if opentern_core::contract_role(&s.id).is_some() {
+                            26.0
+                        } else {
+                            0.0
+                        };
+                        let room = name_right - rect.left() - 40.0 - tag;
+                        let name = crate::format::elide_to(p, s.label(), &name_font, room);
+                        let nr = p.text(
                             pos2(rect.left() + 40.0, y),
                             Align2::LEFT_CENTER,
                             name,
                             name_font,
                             if active { t.accent } else { t.text },
                         );
+                        crate::widgets::contract_tag(p, t, nr.right() + 5.0, y, &s.id);
                         p.text(
                             pos2(col_last, y),
                             Align2::RIGHT_CENTER,

@@ -1211,6 +1211,7 @@ mod tests {
             low: 100.0,
             close: 100.0,
             quote_volume: None,
+            open_interest: None,
             volume: 1.0,
         })
     }
@@ -1374,6 +1375,7 @@ if barstate.isrealtime and not barstate.isconfirmed
                 low: 100.0,
                 close: 100.0,
                 quote_volume: None,
+                open_interest: None,
                 volume: 1.0,
             },
             Bar {
@@ -1383,6 +1385,7 @@ if barstate.isrealtime and not barstate.isconfirmed
                 low: 100.0,
                 close: 102.0,
                 quote_volume: None,
+                open_interest: None,
                 volume: 1.0,
             },
         ];
@@ -1441,6 +1444,7 @@ if barstate.isrealtime and strategy.position_size > 0
             low: 100.0,
             close: 100.0,
             quote_volume: None,
+            open_interest: None,
             volume: 1.0,
         });
         let tf = Timeframe::parse("1m").unwrap();
@@ -1493,6 +1497,7 @@ if barstate.isrealtime and strategy.position_size > 0
                 low: 9.0 + i as f64,
                 close: 10.5 + i as f64,
                 quote_volume: None,
+                open_interest: None,
                 volume: 1.0,
             })
             .collect();

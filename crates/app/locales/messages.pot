@@ -1395,6 +1395,9 @@ msgstr ""
 msgid "Closed {0}."
 msgstr ""
 
+msgid "Closed|market"
+msgstr ""
+
 msgid "Closer to TradingView"
 msgstr ""
 
@@ -3568,6 +3571,9 @@ msgstr ""
 msgid "Main chart"
 msgstr ""
 
+msgid "Main|contract"
+msgstr ""
+
 msgid "Majority Rule"
 msgstr ""
 
@@ -4092,6 +4098,9 @@ msgstr ""
 msgid "Next workspace"
 msgstr ""
 
+msgid "Next|contract"
+msgstr ""
+
 msgid "Nine languages besides English. It follows your system's; pick another in Settings → General → Language."
 msgstr ""
 
@@ -4413,6 +4422,9 @@ msgstr ""
 msgid "Opacity"
 msgstr ""
 
+msgid "Open Interest"
+msgstr ""
+
 msgid "Open Local Network settings"
 msgstr ""
 
@@ -4537,6 +4549,9 @@ msgid "Opentern {0} is ready to install from the rail."
 msgstr ""
 
 msgid "Opentern {version}"
+msgstr ""
+
+msgid "Open|market"
 msgstr ""
 
 msgid "Open|price"
