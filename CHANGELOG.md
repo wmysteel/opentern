@@ -10,6 +10,9 @@
 ### Changed
 - **Open Interest is a line** instead of candles, easier to follow under the price.
 
+### Fixed
+- **Pine scripts calling a method on a deleted line, box or label** (`l.set_xy1(..)`) no longer stop with "No method called … for this value." It does nothing, as on TradingView and as `line.set_xy1(l, ..)` already did. Scripts that draw a lot hit it once older drawings were pushed out, for instance after scrolling back loaded more history.
+
 ## 0.3.21 (2026-12-11)
 
 Open interest tickers for every perpetual, an upside-down price scale, Shift and Ctrl while drawing, and update checks every 6 hours while Opentern stays open.
