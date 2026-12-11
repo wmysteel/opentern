@@ -91,6 +91,7 @@ impl BarBuilder {
                     low: price,
                     close: price,
                     quote_volume: turnover.then_some(price * size),
+                    open_interest: None,
                     volume: size,
                 })
             }
@@ -164,6 +165,7 @@ mod tests {
             low: 1.0,
             close: 1.0,
             quote_volume: None,
+            open_interest: None,
             volume: 1.0,
         };
         let mut b = BarBuilder::new(Timeframe::new(1, Unit::Hour), ny.clone(), Some(last));

@@ -4419,6 +4419,9 @@ msgstr "仅 {here}"
 msgid "Opacity"
 msgstr "不透明度"
 
+msgid "Open Interest"
+msgstr "持仓量"
+
 msgid "Open Local Network settings"
 msgstr "打开本地网络设置"
 

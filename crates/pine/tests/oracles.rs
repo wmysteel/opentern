@@ -22,6 +22,7 @@ fn bars() -> Vec<Bar> {
                 low,
                 close,
                 quote_volume: None,
+                open_interest: None,
                 volume: 1.0,
             }
         })

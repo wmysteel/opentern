@@ -894,6 +894,7 @@ mod bar_time_tests {
             low: 1.0,
             close: 1.0,
             quote_volume: None,
+            open_interest: None,
             volume: 1.0,
         }];
         c.tf = Timeframe::parse("1D").unwrap();

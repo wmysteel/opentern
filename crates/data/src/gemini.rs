@@ -56,6 +56,7 @@ fn row(r: &serde_json::Value) -> Option<Bar> {
         close: num(r.get(4)?)?,
         volume: num(r.get(5)?)?,
         quote_volume: None,
+        open_interest: None,
     })
 }
 
@@ -278,6 +279,7 @@ mod tests {
             close: c,
             volume: v,
             quote_volume: None,
+            open_interest: None,
         };
         let minutes = [
             m(3_540_000, 9.0, 9.0, 9.0, 9.0, 5.0),

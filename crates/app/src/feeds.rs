@@ -294,6 +294,7 @@ mod tests {
             low: close,
             close,
             quote_volume: None,
+            open_interest: None,
             volume: 1.0,
         }
     }

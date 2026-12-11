@@ -4419,6 +4419,9 @@ msgstr ""
 msgid "Opacity"
 msgstr ""
 
+msgid "Open Interest"
+msgstr ""
+
 msgid "Open Local Network settings"
 msgstr ""
 

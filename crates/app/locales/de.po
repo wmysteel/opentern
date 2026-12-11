@@ -4419,6 +4419,9 @@ msgstr "Nur {here}"
 msgid "Opacity"
 msgstr "Deckkraft"
 
+msgid "Open Interest"
+msgstr ""
+
 msgid "Open Local Network settings"
 msgstr "Einstellungen für lokales Netzwerk öffnen"
 

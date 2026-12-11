@@ -4419,6 +4419,9 @@ msgstr "Bara {here}"
 msgid "Opacity"
 msgstr "Opacitet"
 
+msgid "Open Interest"
+msgstr ""
+
 msgid "Open Local Network settings"
 msgstr "Öppna inställningar för lokalt nätverk"
 

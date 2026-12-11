@@ -410,6 +410,7 @@ plot(str.length(notes))
         low: 1.0,
         close: 1.0,
         quote_volume: None,
+        open_interest: None,
         volume: 1.0,
     };
     let run = |inputs: &Inputs| script.study(inputs).run_with(&[b], &[true], tf).plots;

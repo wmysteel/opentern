@@ -65,6 +65,7 @@ pub(crate) fn parse_candles(v: &serde_json::Value) -> Result<Vec<Bar>> {
                 open: num(r.get(3)?)?,
                 close: num(r.get(4)?)?,
                 quote_volume: None,
+                open_interest: None,
                 volume: num(r.get(5)?)?,
             })
         })

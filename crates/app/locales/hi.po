@@ -4419,6 +4419,9 @@ msgstr "केवल {here}"
 msgid "Opacity"
 msgstr "अपारदर्शिता"
 
+msgid "Open Interest"
+msgstr ""
+
 msgid "Open Local Network settings"
 msgstr "स्थानीय नेटवर्क सेटिंग्स खोलें"
 

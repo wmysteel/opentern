@@ -598,6 +598,7 @@ fn bar(k: &Kline, daily: bool) -> Option<Bar> {
         close: k.close,
         volume: k.volume as f64,
         quote_volume: None,
+        open_interest: (k.close_oi > 0.0).then_some(k.close_oi),
     })
 }
 
@@ -646,6 +647,13 @@ mod tests {
         };
         let b = bar(&k, false).unwrap();
         assert_eq!((b.time, b.close, b.volume), (1_735_693_200_000, 3505.0, 1200.0));
+        // No open interest (0) stays unknown; held at the close otherwise.
+        assert_eq!(b.open_interest, None);
+        let held = Kline {
+            close_oi: 1_800_000.0,
+            ..k
+        };
+        assert_eq!(bar(&held, false).unwrap().open_interest, Some(1_800_000.0));
         assert!(bar(&Kline { open: f64::NAN, ..k }, false).is_none());
         // 11 Dec 2026's daily bar, 00:00 Beijing time: 11 Dec at 00:00 UTC.
         let day = Kline {
@@ -713,12 +721,13 @@ mod tests {
             let bars = tq.latest(&sym, tf, WIDTH).expect("latest");
             let (first, last) = (bars.first().expect("bars"), bars.last().expect("bars"));
             println!(
-                "{}: {} bars, {} to {} (last close {})",
+                "{}: {} bars, {} to {} (last close {}, open interest {:?})",
                 tf.label(),
                 bars.len(),
                 first.time,
                 last.time,
-                last.close
+                last.close,
+                last.open_interest
             );
             assert!(tq.before(&sym, tf, first.time, 500).expect("before").is_empty());
         }

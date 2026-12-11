@@ -4419,6 +4419,9 @@ msgstr "{here} のみ"
 msgid "Opacity"
 msgstr "不透明度"
 
+msgid "Open Interest"
+msgstr ""
+
 msgid "Open Local Network settings"
 msgstr "ローカルネットワーク設定を開く"
 

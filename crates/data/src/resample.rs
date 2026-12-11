@@ -20,6 +20,8 @@ pub fn merge(a: &Bar, b: &Bar) -> Bar {
         low: a.low.min(b.low),
         close: b.close,
         quote_volume: a.quote_volume.zip(b.quote_volume).map(|(a, b)| a + b),
+        // Held at the close, not added up: the later bar's.
+        open_interest: b.open_interest.or(a.open_interest),
         volume: a.volume + b.volume,
     }
 }
@@ -298,10 +300,12 @@ mod tests {
             close: 2.0,
             volume: 10.0,
             quote_volume: Some(16.0),
+            open_interest: None,
         };
         let b = Bar {
             time: 60_000,
             quote_volume: Some(19.0),
+            open_interest: None,
             ..a
         };
         assert_eq!(merge(&a, &b).quote_volume, Some(35.0));
@@ -310,6 +314,7 @@ mod tests {
                 &a,
                 &Bar {
                     quote_volume: None,
+                    open_interest: None,
                     ..b
                 }
             )
@@ -326,6 +331,7 @@ mod tests {
             low: l,
             close: c,
             quote_volume: None,
+            open_interest: None,
             volume: v,
         }
     }

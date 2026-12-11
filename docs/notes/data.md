@@ -803,8 +803,14 @@ workspace settings (`tq_user`), password in the keychain (`tqsdk-password`).
   belongs to the next trading day). TianQin dates a day or week at 00:00
   Beijing time (Monday for weeks); like every source's they're stamped at
   00:00 UTC of that date (`bar`). Months come from days: `choose_base` now
-  builds months from 1D when a source has none. Open interest
-  (`open_oi`/`close_oi`) isn't kept yet: `Bar` has no field for it.
+  builds months from 1D when a source has none. **Open interest:**
+  `Bar::open_interest` (every source but TianQin leaves it None) is the
+  kline's `close_oi` (0 = unknown); a merged bar keeps the later one's
+  (`resample::merge`); Heikin Ashi passes it on, bricks don't. The bar
+  cache keeps it (`oi`; TianQin's bars saved before it went once:
+  `tq_open_interest`). The built-in Open Interest indicator plots it in a
+  pane. Pine has no `open_interest` variable and `_OI` symbols aren't
+  served yet.
 - **Proxy:** `tqsdk-rs` makes its own connections (reqwest, yawc), not
   through `opentern_core::net`. With a proxy typed in Settings, `Tq::worker`
   (every way to TianQin goes through it: charts, quotes, the list, search,
