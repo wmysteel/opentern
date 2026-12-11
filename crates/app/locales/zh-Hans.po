@@ -298,6 +298,9 @@ msgstr "账户"
 msgid "Account ID"
 msgstr "账户 ID"
 
+msgid "Account name"
+msgstr "账号"
+
 msgid "Account settings"
 msgstr "账户设置"
 
@@ -348,6 +351,10 @@ msgstr "加入自选"
 
 msgid "Add to watchlist (Shift+Enter)"
 msgstr "加入自选 (Shift+Enter)"
+
+#, message
+msgid "Add your TianQin account in Settings → Data providers to see TianQin prices."
+msgstr "在 设置 → 数据提供商 中添加天勤账号即可查看天勤行情。"
 
 #, message
 msgid "Add {0}"
@@ -4980,6 +4987,9 @@ msgstr "价格和仓位大小"
 msgid "Prices are asked for every 5 minutes while a market is closed, and Opentern backs off when Yahoo limits requests."
 msgstr "休市期间每 5 分钟获取一次价格，Yahoo 限制请求时 Opentern 会主动退让。"
 
+msgid "Prices from China's futures exchanges with a TianQin account (a free one is enough): sign up at shinnytech.com. Use symbols like TQ:SHFE.rb2505, TQ:KQ.m@SHFE.rb (main) or TQ:KQ.i@SHFE.rb (index)."
+msgstr "用天勤账号（免费版即可）获取国内期货交易所行情，在 shinnytech.com 开通。合约代码如 TQ:SHFE.rb2505、TQ:KQ.m@SHFE.rb（主连）或 TQ:KQ.i@SHFE.rb（指数）。"
+
 msgid "Prices since {0}"
 msgstr "{0} 起的价格"
 
@@ -6725,6 +6735,20 @@ msgid "Thursday"
 msgstr "星期四"
 
 #, message
+msgid "TianQin can't use a proxy. Clear the proxy in Settings → General to see TianQin prices."
+msgstr "天勤无法使用代理。请在 设置 → 常规 中清除代理后查看天勤行情。"
+
+#, message
+msgid "TianQin couldn't start."
+msgstr "天勤无法启动。"
+
+msgid "TianQin refused the account name or password. Check them and save again."
+msgstr "天勤拒绝了账号或密码。请检查后重新保存。"
+
+msgid "TianQin · China futures"
+msgstr "天勤 · 国内期货"
+
+#, message
 msgid "Tick members of {0}"
 msgstr "勾选 {0} 的成分"
 
@@ -7562,6 +7586,10 @@ msgstr "是，重置"
 msgid "Your Fib levels and drawing templates"
 msgstr "自定义 Fib 价位和绘图模板"
 
+#, message
+msgid "Your TianQin account has no access to this symbol."
+msgstr "你的天勤账号没有该合约的行情权限。"
+
 msgid "Your address"
 msgstr "你的地址"
 
@@ -7808,6 +7836,10 @@ msgstr "{0} 没有可尝试的值。"
 #, message
 msgid "{0} has unsaved changes: close again to discard them."
 msgstr "{0} 有未保存的更改：再次关闭将放弃。"
+
+#, message
+msgid "{0} isn't a TianQin symbol."
+msgstr "{0} 不是天勤合约代码。"
 
 msgid "{0} isn't installed"
 msgstr "{0} 未安装"

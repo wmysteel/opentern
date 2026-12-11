@@ -298,6 +298,9 @@ msgstr "Compte"
 msgid "Account ID"
 msgstr "ID du compte"
 
+msgid "Account name"
+msgstr ""
+
 msgid "Account settings"
 msgstr "Paramètres du compte"
 
@@ -348,6 +351,10 @@ msgstr "Ajouter à la liste"
 
 msgid "Add to watchlist (Shift+Enter)"
 msgstr "Ajouter à la liste (Maj+Entrée)"
+
+#, message
+msgid "Add your TianQin account in Settings → Data providers to see TianQin prices."
+msgstr ""
 
 #, message
 msgid "Add {0}"
@@ -4980,6 +4987,9 @@ msgstr "Prix et taille de la position"
 msgid "Prices are asked for every 5 minutes while a market is closed, and Opentern backs off when Yahoo limits requests."
 msgstr "Marché fermé, les cours sont demandés toutes les 5 minutes, et Opentern ralentit quand Yahoo limite les requêtes."
 
+msgid "Prices from China's futures exchanges with a TianQin account (a free one is enough): sign up at shinnytech.com. Use symbols like TQ:SHFE.rb2505, TQ:KQ.m@SHFE.rb (main) or TQ:KQ.i@SHFE.rb (index)."
+msgstr ""
+
 msgid "Prices since {0}"
 msgstr "Prix depuis {0}"
 
@@ -6725,6 +6735,20 @@ msgid "Thursday"
 msgstr "jeudi"
 
 #, message
+msgid "TianQin can't use a proxy. Clear the proxy in Settings → General to see TianQin prices."
+msgstr ""
+
+#, message
+msgid "TianQin couldn't start."
+msgstr ""
+
+msgid "TianQin refused the account name or password. Check them and save again."
+msgstr ""
+
+msgid "TianQin · China futures"
+msgstr ""
+
+#, message
 msgid "Tick members of {0}"
 msgstr "Cocher des membres de {0}"
 
@@ -7562,6 +7586,10 @@ msgstr "Oui, réinitialiser"
 msgid "Your Fib levels and drawing templates"
 msgstr "Vos niveaux de Fib et modèles de tracé"
 
+#, message
+msgid "Your TianQin account has no access to this symbol."
+msgstr ""
+
 msgid "Your address"
 msgstr "Votre adresse"
 
@@ -7808,6 +7836,10 @@ msgstr "{0} n'a aucune valeur à essayer."
 #, message
 msgid "{0} has unsaved changes: close again to discard them."
 msgstr "{0} a des modifications non enregistrées : fermez encore pour les abandonner."
+
+#, message
+msgid "{0} isn't a TianQin symbol."
+msgstr ""
 
 msgid "{0} isn't installed"
 msgstr "{0} n'est pas installé"

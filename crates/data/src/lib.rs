@@ -33,6 +33,7 @@ pub mod overview;
 mod pricefeed;
 pub mod provider;
 pub mod resample;
+pub mod tqsdk;
 pub mod upstox;
 pub mod yahoo;
 

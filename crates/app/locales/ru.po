@@ -298,6 +298,9 @@ msgstr "Счёт"
 msgid "Account ID"
 msgstr "ID счёта"
 
+msgid "Account name"
+msgstr ""
+
 msgid "Account settings"
 msgstr "Настройки счёта"
 
@@ -348,6 +351,10 @@ msgstr "Добавить в список"
 
 msgid "Add to watchlist (Shift+Enter)"
 msgstr "Добавить в список (Shift+Enter)"
+
+#, message
+msgid "Add your TianQin account in Settings → Data providers to see TianQin prices."
+msgstr ""
 
 #, message
 msgid "Add {0}"
@@ -4980,6 +4987,9 @@ msgstr "Цены и размер позиции"
 msgid "Prices are asked for every 5 minutes while a market is closed, and Opentern backs off when Yahoo limits requests."
 msgstr "Пока рынок закрыт, цены запрашиваются раз в 5 минут, а когда Yahoo ограничивает запросы, Opentern делает паузу."
 
+msgid "Prices from China's futures exchanges with a TianQin account (a free one is enough): sign up at shinnytech.com. Use symbols like TQ:SHFE.rb2505, TQ:KQ.m@SHFE.rb (main) or TQ:KQ.i@SHFE.rb (index)."
+msgstr ""
+
 msgid "Prices since {0}"
 msgstr "Цены с {0}"
 
@@ -6725,6 +6735,20 @@ msgid "Thursday"
 msgstr "четверг"
 
 #, message
+msgid "TianQin can't use a proxy. Clear the proxy in Settings → General to see TianQin prices."
+msgstr ""
+
+#, message
+msgid "TianQin couldn't start."
+msgstr ""
+
+msgid "TianQin refused the account name or password. Check them and save again."
+msgstr ""
+
+msgid "TianQin · China futures"
+msgstr ""
+
+#, message
 msgid "Tick members of {0}"
 msgstr "Отметить участников {0}"
 
@@ -7562,6 +7586,10 @@ msgstr "Да, сбросить"
 msgid "Your Fib levels and drawing templates"
 msgstr "Свои уровни Fib и шаблоны рисунков"
 
+#, message
+msgid "Your TianQin account has no access to this symbol."
+msgstr ""
+
 msgid "Your address"
 msgstr "Ваш адрес"
 
@@ -7808,6 +7836,10 @@ msgstr "У {0} нет значений для перебора."
 #, message
 msgid "{0} has unsaved changes: close again to discard them."
 msgstr "В {0} есть несохранённые изменения: закройте ещё раз, чтобы отбросить их."
+
+#, message
+msgid "{0} isn't a TianQin symbol."
+msgstr ""
 
 msgid "{0} isn't installed"
 msgstr "{0} не установлен"

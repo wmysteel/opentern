@@ -762,3 +762,55 @@ automated means.
 - **Coinbase fix found on the way:** asked for a candle window past now,
   Coinbase now returns bars from the future; `Coinbase::window` clamps to
   now and drops them.
+
+## TianQin: China's futures (Dec 2026, `china_futures` branch)
+`tqsdk.rs`, on `tqsdk-rs` 0.3 (Apache-2.0, crates.io; behaves like
+tqsdk-python 3.10.4). The user's own TianQin account: name in the
+workspace settings (`tq_user`), password in the keychain (`tqsdk-password`).
+- **Symbols** are `TQ:` and TianQin's code: `TQ:SHFE.rb2505`,
+  `TQ:KQ.m@SHFE.rb` (main contract), `TQ:KQ.i@SHFE.rb` (TianQin's weighted
+  index; TianQin's own price, not one we build). Search uppercases what's
+  typed, so `tqsdk::code` puts it back in TianQin's case: SHFE, DCE, INE,
+  GFEX products lower case, CZCE and CFFEX upper. Search asks TianQin for
+  the code (`Tq::lookup`: name such as 螺纹主连, price step); no list yet.
+  The `@` keeps these codes out of formulas for now (`expr::lex`). The
+  instrument name lands in the quote one update after `query_symbol_info`
+  answers (it came back empty), so the worker pumps once and asks again.
+- **A free account can't download history**: `load_klines` (TianQin's
+  `DataDownloader`) gets the connection closed twice and fails with
+  "请求在重发之后连接再次断开" (tqsdk-rs's own `history` example too,
+  11 Dec 2026). Kline windows (`get_kline_serial`) work: at most 10,000 bars
+  each (`WIDTH`, tqsdk-rs's limit), and that's all a chart gets: on rebar
+  KQ.m 1m ≈ 2 months, 1h back to Jan 2021, 1D back to Jan 2016. `before`
+  past the window is empty (the history ends).
+- **One thread owns the connection** (`serve`, a current-thread tokio
+  runtime; TianQin limits connections per account) as a `TqApi`, since only
+  it tells when a window is ready (`series_readiness`; `MarketClient`
+  doesn't). Callers ask over a channel (`Ask`); each symbol and interval
+  gets one window, kept open for its live bars (`Watch` passes on the last
+  two bars at each update). A new login when the account changes or the
+  thread ended. `tqsdk-rs` reconnects a dropped network by itself.
+- **Bars:** every interval up to 1D, and 1W, is TianQin's own (it builds
+  any length below a day; above, whole days up to 28; a night session
+  belongs to the next trading day). TianQin dates a day or week at 00:00
+  Beijing time (Monday for weeks); like every source's they're stamped at
+  00:00 UTC of that date (`bar`). Months come from days: `choose_base` now
+  builds months from 1D when a source has none. Open interest
+  (`open_oi`/`close_oi`) isn't kept yet: `Bar` has no field for it.
+- **Proxy:** `tqsdk-rs` makes its own connections (reqwest, yawc), not
+  through `opentern_core::net`. With a proxy typed in Settings the hub gives
+  TianQin symbols a `Missing` saying so, and the key check reports it (the
+  maintainer's call: never connect around a proxy that was set). The
+  computer's own proxy isn't used either. Not under `limits`: no requests of
+  ours, one connection.
+- **Hours:** for now `Market::Other` (weekdays); trading sessions, the
+  trading calendar and holidays per product come later (TianQin's
+  `trading_time` and `trading_calendar`).
+- **Not Yahoo's:** `TQ` is in `hub::yahoo_routed`'s list of other
+  sources, so no "Delayed 10 min" badge (that's Yahoo's futures) and
+  watchlist quotes come from TianQin's daily bars every 30 s, not Yahoo.
+- Checked on a free account (11 Dec 2026): login, lookup, 1m/1h/1D/1W
+  windows and their dates, live bars in the night session (Friday night's
+  daily bar is Monday's). Run it with
+  `TQ_AUTH_USER=… TQ_AUTH_PASS=… cargo test -p opentern-data
+  a_real_account -- --ignored --nocapture`.

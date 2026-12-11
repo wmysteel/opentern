@@ -726,6 +726,11 @@ pub(crate) fn provider_for(sym: &Symbol, demo: bool) -> Arc<dyn Provider> {
             let (k, s, sip) = c.alpaca.clone().unwrap_or_default();
             Arc::new(crate::alpaca::Alpaca::new(&k, &s, sip))
         }
+        crate::tqsdk::EXCHANGE => match &c.tqsdk {
+            _ if opentern_core::net::typed().is_some() => Arc::new(Missing(crate::tqsdk::NO_PROXY.into())),
+            Some((user, password)) => Arc::new(crate::tqsdk::Tq::new(user, password)),
+            None => Arc::new(Missing(crate::tqsdk::NO_ACCOUNT.into())),
+        },
         "NSE" | "BSE" if c.upstox.is_some() => {
             Arc::new(crate::upstox::Upstox::new(c.upstox.as_deref().unwrap_or_default()))
         }
@@ -864,8 +869,18 @@ fn day_starts(sym: &Symbol) -> resample::Day {
 fn yahoo_routed(sym: &Symbol) -> bool {
     let c = creds().read().unwrap_or_else(|e| e.into_inner());
     match sym.exchange() {
-        "BINANCE" | "BYBIT" | "OKX" | "COINBASE" | "KRAKEN" | "BITFINEX" | "GEMINI" | "HYPERLIQUID" | "OANDA"
-        | "IBKR" | "NYFED" => false,
+        "BINANCE"
+        | "BYBIT"
+        | "OKX"
+        | "COINBASE"
+        | "KRAKEN"
+        | "BITFINEX"
+        | "GEMINI"
+        | "HYPERLIQUID"
+        | "OANDA"
+        | "IBKR"
+        | "NYFED"
+        | crate::tqsdk::EXCHANGE => false,
         "NASDAQ" | "NYSE" | "AMEX" => c.alpaca.is_none(),
         "NSE" | "BSE" => c.upstox.is_none(),
         _ => true,
@@ -2223,6 +2238,10 @@ fn search_worker(dir: PathBuf, demo: bool, rx: Receiver<(u64, String, SearchFilt
                     // "IBKR:VOD" asks the gateway, when one is set up.
                     let url = creds().read().unwrap_or_else(|e| e.into_inner()).ibkr.clone();
                     url.and_then(|u| crate::ibkr::Ibkr::new(&u).search(&q).ok())
+                } else if !demo && want_ex.as_deref() == Some(crate::tqsdk::EXCHANGE) {
+                    // "TQ:SHFE.rb2505" asks TianQin, when an account is set up.
+                    let c = creds().read().unwrap_or_else(|e| e.into_inner()).tqsdk.clone();
+                    c.map(|(u, p)| crate::tqsdk::Tq::new(&u, &p).lookup(&q).into_iter().collect())
                 } else if !demo && asks_yahoo(&f) {
                     Yahoo::default()
                         .search(&q)
@@ -2446,8 +2465,11 @@ fn search_worker(dir: PathBuf, demo: bool, rx: Receiver<(u64, String, SearchFilt
             }
             let ibkr =
                 want_ex.as_deref() == Some("IBKR") && creds().read().unwrap_or_else(|e| e.into_inner()).ibkr.is_some();
+            let tq = want_ex.as_deref() == Some(crate::tqsdk::EXCHANGE)
+                && creds().read().unwrap_or_else(|e| e.into_inner()).tqsdk.is_some()
+                && opentern_core::net::typed().is_none();
             let network = !asks.is_empty()
-                || (!demo && (ibkr || want_ex.as_deref() == Some(opentern_core::b3::EXCHANGE) || asks_yahoo(&f)));
+                || (!demo && (ibkr || tq || want_ex.as_deref() == Some(opentern_core::b3::EXCHANGE) || asks_yahoo(&f)));
             out.send(Event::Search {
                 seq,
                 results: sorted(hits.clone(), &f),
@@ -2471,6 +2493,16 @@ fn search_worker(dir: PathBuf, demo: bool, rx: Receiver<(u64, String, SearchFilt
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tianqin_futures_are_live_and_not_yahoos() {
+        let s = Symbol {
+            kind: opentern_core::AssetKind::Futures,
+            ..Symbol::bare("TQ:KQ.m@SHFE.rb")
+        };
+        assert!(!yahoo_routed(&s));
+        assert_eq!(delayed_minutes(&s), None);
+    }
 
     fn pair(id: &str) -> Symbol {
         let (_, t) = id.split_once(':').unwrap();

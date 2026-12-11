@@ -361,6 +361,9 @@ fn texts() -> Texts {
         opentern_data::nyfed::DAILY_ONLY,
         opentern_data::nyfed::NO_RATES,
         opentern_data::nyfed::DIDNT_LOAD,
+        opentern_data::tqsdk::NO_PROXY,
+        opentern_data::tqsdk::NO_ACCOUNT,
+        opentern_data::tqsdk::NO_ACCESS,
     ] {
         add(&mut all, m, true);
     }

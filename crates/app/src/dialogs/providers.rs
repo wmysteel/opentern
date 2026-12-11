@@ -17,8 +17,9 @@ pub const ALPACA_SIP: &str = "alpaca_sip";
 pub const OANDA_ACCOUNT: &str = "oanda_account";
 pub const OANDA_LIVE: &str = "oanda_live";
 pub const IBKR_URL: &str = "ibkr_url";
+pub const TQ_USER: &str = "tq_user";
 /// The non-secret provider settings.
-pub const SETTINGS: [&str; 4] = [ALPACA_SIP, OANDA_ACCOUNT, OANDA_LIVE, IBKR_URL];
+pub const SETTINGS: [&str; 5] = [ALPACA_SIP, OANDA_ACCOUNT, OANDA_LIVE, IBKR_URL, TQ_USER];
 
 /// Each checked provider and what's wrong with it, if anything.
 type Checked = Vec<(Keyed, Option<Problem>)>;
@@ -33,8 +34,10 @@ pub struct Providers {
     upstox_token: String,
     ibkr_on: bool,
     ibkr_url: String,
+    tq_user: String,
+    tq_password: String,
     /// Which secrets are already saved (fields stay empty: paste to replace).
-    have: [bool; 4],
+    have: [bool; 5],
     error: String,
     /// Saved from the Settings page (shows "Saved.").
     saved: bool,
@@ -57,11 +60,16 @@ pub fn load_credentials(settings: &[(String, Option<String>)]) -> Credentials {
         (Some(t), Some(a)) if !a.is_empty() => Some((t, a, get(OANDA_LIVE).as_deref() == Some("1"))),
         _ => None,
     };
+    let tqsdk = match (get(TQ_USER), secrets::get(keys::TQ_PASSWORD)) {
+        (Some(u), Some(p)) if !u.is_empty() => Some((u, p)),
+        _ => None,
+    };
     Credentials {
         alpaca,
         oanda,
         upstox: secrets::get(keys::UPSTOX_TOKEN),
         ibkr: get(IBKR_URL).filter(|u| !u.is_empty()),
+        tqsdk,
     }
 }
 
@@ -102,6 +110,7 @@ impl App {
             secrets::get(keys::ALPACA_SECRET).is_some(),
             secrets::get(keys::OANDA_TOKEN).is_some(),
             secrets::get(keys::UPSTOX_TOKEN).is_some(),
+            secrets::get(keys::TQ_PASSWORD).is_some(),
         ];
         Providers {
             alpaca_key: String::new(),
@@ -117,6 +126,8 @@ impl App {
             } else {
                 v(IBKR_URL)
             },
+            tq_user: v(TQ_USER),
+            tq_password: String::new(),
             have,
             error: String::new(),
             saved: false,
@@ -220,6 +231,9 @@ impl Providers {
             (Problem::Refused, Keyed::Upstox) => {
                 tr("Upstox refused the token. It lasts until the next morning: paste a new one.").to_string()
             }
+            (Problem::Refused, Keyed::Tqsdk) => {
+                tr("TianQin refused the account name or password. Check them and save again.").to_string()
+            }
             (Problem::Refused, _) => trf!("{name} refused the key. Check it and save again."),
             (Problem::Unreachable, Keyed::Ibkr) => tr("Can't reach the IBKR gateway. Start it and log in.").to_string(),
             (Problem::Unreachable, _) => {
@@ -311,6 +325,22 @@ impl Providers {
             });
             self.problem(ui, t, Keyed::Ibkr);
         }
+        super::section_beta(ui, t, tr("TianQin · China futures"));
+        note(
+            ui,
+            t,
+            tr(
+                "Prices from China's futures exchanges with a TianQin account (a free one is enough): sign up at \
+                 shinnytech.com. Use symbols like TQ:SHFE.rb2505, TQ:KQ.m@SHFE.rb (main) or TQ:KQ.i@SHFE.rb (index).",
+            ),
+        );
+        form_row(ui, t, tr("Account name"), &mut |ui| {
+            ui.add(crate::widgets::field(&mut self.tq_user).desired_width(ui.available_width().min(260.0)));
+        });
+        form_row(ui, t, tr("Password"), &mut |ui| {
+            secret_field(ui, &mut self.tq_password, self.have[4], "")
+        });
+        self.problem(ui, t, Keyed::Tqsdk);
     }
 
     /// The Settings page's version: no frame, Save in line.
@@ -328,6 +358,7 @@ impl Providers {
             self.alpaca_secret.clone(),
             self.oanda_token.clone(),
             self.upstox_token.clone(),
+            self.tq_password.clone(),
         );
         self.fields(ui, t);
         if before
@@ -336,6 +367,7 @@ impl Providers {
                 self.alpaca_secret.clone(),
                 self.oanda_token.clone(),
                 self.upstox_token.clone(),
+                self.tq_password.clone(),
             )
         {
             self.saved = false;
@@ -373,6 +405,9 @@ impl Providers {
         if !self.upstox_token.trim().is_empty() {
             put(keys::UPSTOX_TOKEN, &self.upstox_token)?;
         }
+        if !self.tq_password.trim().is_empty() {
+            put(keys::TQ_PASSWORD, &self.tq_password)?;
+        }
         let url = if self.ibkr_on { self.ibkr_url.trim() } else { "" };
         if self.ibkr_on && !url.starts_with("http") {
             return Err(nt!("The gateway URL should look like https://localhost:5000").into());
@@ -383,6 +418,7 @@ impl Providers {
             (OANDA_ACCOUNT, self.oanda_account.trim()),
             (OANDA_LIVE, flag(self.oanda_live)),
             (IBKR_URL, url),
+            (TQ_USER, self.tq_user.trim()),
         ] {
             app.store.set_value(k, v).map_err(|e| msg!("Couldn't save: {e}"))?;
         }

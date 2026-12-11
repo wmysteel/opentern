@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### New
+- **China's futures through TianQin.** Add your TianQin account (a free one is enough; sign up at shinnytech.com) in Settings → Data providers, then type a TianQin code in search: TQ:SHFE.rb2505 for a contract, TQ:KQ.m@SHFE.rb for the main contract or TQ:KQ.i@SHFE.rb for the product's index. Charts show TianQin's latest 10,000 bars of each interval (a free account can't download older history) and update live, night sessions included. TianQin can't use a proxy: while one is set in Settings, TianQin's charts say so.
+
 ## 0.3.20 (2026-12-10)
 
 Trading sessions in the Calendar, moving indicators between panes, Bitfinex and Gemini, routine backups, reordering watchlists, switches for a strategy's lines, and smoother symbol switching that exchanges no longer block.
