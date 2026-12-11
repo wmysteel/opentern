@@ -63,7 +63,6 @@ What the automated tests already check for every built-in:
 | Moving Average Simple | `sma` | Moving averages | Ported; awaiting TradingView export |
 | Moving Average Weighted | `wma` | Moving averages | Ported; awaiting TradingView export |
 | On Balance Volume | `obv` | Volume | Ported; awaiting TradingView export |
-| Open Interest | `open_interest` | Volume | Not a Pine port: plots the bar's own open interest (TianQin's futures; empty where a source has none). TradingView's reads the `_OI` symbol with `request.security`; colour and style to check against it |
 | Parabolic SAR | `psar` | Trend | Ported; awaiting TradingView export |
 | Price Oscillator | `ppo` | Oscillators | Ported; awaiting TradingView export |
 | Price Volume Trend | `pvt` | Volume | Ported; awaiting TradingView export |

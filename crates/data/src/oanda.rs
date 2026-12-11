@@ -101,7 +101,6 @@ pub(crate) fn parse_candles(v: &serde_json::Value) -> Result<Vec<Bar>> {
                 low: num(&m["l"])?,
                 close: num(&m["c"])?,
                 quote_volume: None,
-                open_interest: None,
                 volume: c["volume"].as_f64().unwrap_or(0.0),
             })
         })
@@ -337,7 +336,6 @@ mod tests {
             low: 1.0,
             close: 1.0,
             quote_volume: None,
-            open_interest: None,
             volume: 1.0,
         };
         assert!(ALIGNMENT.contains("dailyAlignment=17&alignmentTimezone=America%2FNew_York"));

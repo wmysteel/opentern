@@ -23,7 +23,6 @@ fn bars(n: usize) -> Vec<Bar> {
                 low: open.min(close) * 0.998,
                 close,
                 quote_volume: None,
-                open_interest: None,
                 volume: (i % 13) as f64 * 100.0,
             }
         })

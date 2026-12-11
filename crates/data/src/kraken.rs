@@ -63,7 +63,6 @@ pub(crate) fn parse_ohlc(v: &serde_json::Value) -> Result<Vec<Bar>> {
                 close: num(r.get(4)?)?,
                 // Average price × amount: the exact turnover.
                 quote_volume: Some(num(r.get(5)?)? * num(r.get(6)?)?),
-                open_interest: None,
                 volume: num(r.get(6)?)?,
             })
         })
@@ -86,7 +85,6 @@ pub(crate) fn parse_ws(v: &serde_json::Value) -> Vec<Bar> {
                         low: num(&k["low"])?,
                         close: num(&k["close"])?,
                         quote_volume: Some(num(&k["vwap"])? * num(&k["volume"])?),
-                        open_interest: None,
                         volume: num(&k["volume"])?,
                     })
                 })

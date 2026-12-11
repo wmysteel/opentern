@@ -2803,7 +2803,6 @@ mod tests {
             low: c,
             close: c,
             quote_volume: None,
-            open_interest: None,
             volume: 1.0,
         };
         let cached = vec![bar(1, 200.0), bar(2, 202.0), bar(3, 204.0), bar(4, 206.0)];
@@ -3151,7 +3150,6 @@ mod tests {
             close: 1.0,
             volume: 1.0,
             quote_volume: None,
-            open_interest: None,
         };
         let dir = std::env::temp_dir().join(format!("opentern-more-offline-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);

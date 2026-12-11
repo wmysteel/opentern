@@ -179,7 +179,6 @@ pub(crate) fn parse_chart(v: &serde_json::Value, daily: bool) -> Result<(Vec<Bar
             low,
             close,
             quote_volume: None,
-            open_interest: None,
             volume: col("volume", i).unwrap_or(0.0),
         });
     }
@@ -291,7 +290,6 @@ fn fold_now_point(bars: &mut Vec<Bar>, meta: &serde_json::Value, step: i64, prep
             low: p.close,
             close: p.close,
             quote_volume: None,
-            open_interest: None,
             volume: 0.0,
         });
         return;
@@ -519,7 +517,6 @@ pub fn split_adjust(bars: &[Bar], splits: &[(i64, f64)], tz: &jiff::tz::TimeZone
                 low: b.low * f,
                 close: b.close * f,
                 quote_volume: None,
-                open_interest: None,
                 volume: if f > 0.0 { b.volume / f } else { b.volume },
                 ..*b
             })
@@ -856,7 +853,6 @@ pub(crate) fn skipped_day(sym: &Symbol, meta: &serde_json::Value, bars: &[Bar]) 
         low,
         close: price,
         quote_volume: None,
-        open_interest: None,
         volume: meta["regularMarketVolume"].as_f64().unwrap_or(0.0),
     })
 }
@@ -933,14 +929,12 @@ impl OwnBar {
                     low: price,
                     close: price,
                     quote_volume: None,
-                    open_interest: None,
                     volume: 0.0,
                 }
             }
         };
         let bar = Bar {
             quote_volume: None,
-            open_interest: None,
 
             volume: (day_volume - self.day_volume_at_start).max(0.0),
             ..bar
@@ -1009,7 +1003,6 @@ mod tests {
             low: l,
             close: c,
             quote_volume: None,
-            open_interest: None,
             volume: 0.0,
         };
         let mut b = vec![
@@ -1059,7 +1052,6 @@ mod tests {
             low: 358.5,
             close: 358.9,
             quote_volume: None,
-            open_interest: None,
             volume: v,
         };
         let flat = |t: &str| Bar {
@@ -1069,7 +1061,6 @@ mod tests {
             low: 358.98,
             close: 358.98,
             quote_volume: None,
-            open_interest: None,
             volume: 0.0,
         };
         let us = opentern_core::calendar::Market::Us;
@@ -1101,7 +1092,6 @@ mod tests {
             low: l,
             close: c,
             quote_volume: None,
-            open_interest: None,
             volume: v,
         };
         let first = bar(60_000, 10.0, 10.0, 10.0, 10.0, 0.0);
@@ -1129,7 +1119,6 @@ mod tests {
             low: c,
             close: c,
             quote_volume: None,
-            open_interest: None,
             volume: v,
         };
         let meta = |now: i64| {
@@ -1197,7 +1186,6 @@ mod tests {
                     low: *c,
                     close: *c,
                     quote_volume: None,
-                    open_interest: None,
                     volume: 100.0,
                 })
                 .collect()
@@ -1241,7 +1229,6 @@ mod tests {
                     low: open.min(close),
                     close,
                     quote_volume: None,
-                    open_interest: None,
                     volume: 100.0,
                 })
                 .collect()
@@ -1286,7 +1273,6 @@ mod tests {
                     low: *c,
                     close: *c,
                     quote_volume: None,
-                    open_interest: None,
                     volume: 100.0,
                 })
                 .collect()
@@ -1349,7 +1335,6 @@ mod tests {
                 low: 10.0,
                 close: 10.0,
                 quote_volume: None,
-                open_interest: None,
                 volume: 1.0,
             })
             .collect();
@@ -1465,7 +1450,6 @@ mod tests {
             low: 990.5,
             close: 1018.5,
             quote_volume: None,
-            open_interest: None,
             volume: 1.0,
         }];
         let meta = quote(muhurat(14, 50), 1016.0, 1_950_983.0);
@@ -1498,7 +1482,6 @@ mod tests {
             low: 1.0,
             close: 1018.5,
             quote_volume: None,
-            open_interest: None,
             volume: 1.0,
         };
         let mut own = OwnBar::default();

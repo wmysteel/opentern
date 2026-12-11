@@ -31,7 +31,6 @@ pub fn ha_bar(prev: Option<&Bar>, b: &Bar) -> Bar {
         low: b.low.min(open).min(close),
         close,
         quote_volume: b.quote_volume,
-        open_interest: b.open_interest,
         volume: b.volume,
     }
 }
@@ -80,7 +79,6 @@ fn brick(time: i64, open: f64, close: f64, volume: f64, quote_volume: Option<f64
         close,
         volume,
         quote_volume,
-        open_interest: None,
     }
 }
 
@@ -289,7 +287,6 @@ mod tests {
                 low: c,
                 close: c,
                 quote_volume: None,
-                open_interest: None,
                 volume: 1.0,
             })
             .collect()
@@ -305,7 +302,6 @@ mod tests {
                 low: 9.0,
                 close: 11.0,
                 quote_volume: None,
-                open_interest: None,
                 volume: 1.0,
             },
             Bar {
@@ -315,7 +311,6 @@ mod tests {
                 low: 10.0,
                 close: 12.0,
                 quote_volume: None,
-                open_interest: None,
                 volume: 1.0,
             },
         ];
@@ -348,7 +343,6 @@ mod tests {
                 low: 10.0,
                 close: 11.0,
                 quote_volume: None,
-                open_interest: None,
                 volume: 1.0,
             },
             Bar {
@@ -358,7 +352,6 @@ mod tests {
                 low: 11.0,
                 close: 12.0,
                 quote_volume: None,
-                open_interest: None,
                 volume: 1.0,
             },
             Bar {
@@ -368,7 +361,6 @@ mod tests {
                 low: 12.0,
                 close: 13.0,
                 quote_volume: None,
-                open_interest: None,
                 volume: 1.0,
             },
             // Inside the last three lines' range: nothing.
@@ -379,7 +371,6 @@ mod tests {
                 low: 10.5,
                 close: 10.5,
                 quote_volume: None,
-                open_interest: None,
                 volume: 1.0,
             },
             // Below all three: a down line from the last line's bottom.
@@ -390,7 +381,6 @@ mod tests {
                 low: 9.0,
                 close: 9.0,
                 quote_volume: None,
-                open_interest: None,
                 volume: 1.0,
             },
         ];

@@ -77,7 +77,6 @@ fn row_at(r: &serde_json::Value, vol: usize) -> Option<Bar> {
         low: num(r.get(3)?)?,
         close: num(r.get(4)?)?,
         quote_volume: r.get(7).and_then(num),
-        open_interest: None,
         volume: num(r.get(vol)?)?,
     })
 }

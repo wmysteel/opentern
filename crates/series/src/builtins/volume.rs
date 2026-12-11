@@ -33,17 +33,6 @@ impl Study for Volume {
     }
 }
 
-/// Open interest at each bar's close: futures from a source that gives it
-/// (TianQin); nothing elsewhere.
-#[derive(Clone)]
-struct OpenInterest;
-
-impl Study for OpenInterest {
-    fn step(&mut self, c: &Ctx, o: &mut Out) {
-        o.values[0] = c.bar.open_interest.unwrap_or(f64::NAN);
-    }
-}
-
 #[derive(Clone)]
 struct Obv {
     src: Source,
@@ -273,14 +262,6 @@ pub(super) fn metas() -> Vec<Meta> {
                     cum: ta::Cum::default(),
                 })
             },
-        ),
-        vol_pane(
-            "open_interest",
-            "Open Interest",
-            "OI",
-            vec![],
-            vec![line("Open Interest", tv::BLUE)],
-            |_| Box::new(OpenInterest),
         ),
         mfi,
         cmf,

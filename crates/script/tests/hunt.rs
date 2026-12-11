@@ -28,7 +28,6 @@ fn bars(n: usize) -> Vec<Bar> {
                 low: c - 1.0,
                 close: c,
                 quote_volume: None,
-                open_interest: None,
                 volume: 100.0 + (x * 1.3).cos() * 50.0,
             }
         })

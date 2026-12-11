@@ -15,7 +15,6 @@ fn bars() -> [Bar; 3] {
         low,
         close,
         quote_volume: None,
-        open_interest: None,
         volume: 1.0,
     })
 }

@@ -1986,7 +1986,6 @@ mod tests {
                     low: c - 1.0,
                     close: c,
                     quote_volume: None,
-                    open_interest: None,
                     volume: 1000.0 + i as f64,
                 }
             })

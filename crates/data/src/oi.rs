@@ -73,7 +73,6 @@ pub(crate) fn to_bars(samples: &[(i64, f64)], period: i64) -> Vec<Bar> {
                 close,
                 volume: 0.0,
                 quote_volume: None,
-                open_interest: None,
             }
         })
         .collect()
@@ -89,7 +88,6 @@ fn flat(time: i64, v: f64) -> Bar {
         close: v,
         volume: 0.0,
         quote_volume: None,
-        open_interest: None,
     }
 }
 
@@ -530,7 +528,6 @@ mod tests {
             close: 10.5,
             volume: 0.0,
             quote_volume: None,
-            open_interest: None,
         };
         let up = observe(&had, &flat(60, 12.0));
         assert_eq!((up.open, up.high, up.low, up.close), (10.0, 12.0, 9.5, 12.0));

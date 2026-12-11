@@ -248,7 +248,6 @@ mod tests {
             low: l,
             close: c,
             quote_volume: None,
-            open_interest: None,
             volume: v,
         }
     }

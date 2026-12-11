@@ -140,7 +140,6 @@ pub(crate) fn parse_klines(v: &serde_json::Value) -> Result<Vec<Bar>> {
                 low: num(r.get(3)?)?,
                 close: num(r.get(4)?)?,
                 quote_volume: r.get(7).and_then(num),
-                open_interest: None,
                 volume: num(r.get(5)?)?,
             })
         })
@@ -157,7 +156,6 @@ pub(crate) fn parse_ws_kline(v: &serde_json::Value) -> Option<Bar> {
         low: num(&k["l"])?,
         close: num(&k["c"])?,
         quote_volume: num(&k["q"]),
-        open_interest: None,
         volume: num(&k["v"])?,
     })
 }

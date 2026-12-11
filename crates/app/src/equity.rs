@@ -1065,7 +1065,6 @@ mod tests {
             low: open.min(close),
             close,
             quote_volume: None,
-            open_interest: None,
             volume: 1.0,
         }
     }

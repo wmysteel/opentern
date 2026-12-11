@@ -222,7 +222,6 @@ plot(acc)
             low: p - 1.0,
             close: p + 0.25,
             quote_volume: None,
-            open_interest: None,
             volume: 10.0 + (i % 5) as f64,
         }
     }

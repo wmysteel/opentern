@@ -113,7 +113,6 @@ fn walk(sym: &Symbol, tf: Timeframe) -> Vec<Bar> {
                 low,
                 close,
                 quote_volume: None,
-                open_interest: None,
                 volume: (1000.0 * (1.0 + rng.next() * 4.0) * (1.0 + drift.abs() * 50.0)).round(),
             }
         })
@@ -156,7 +155,6 @@ impl Provider for Demo {
                     low: bar.close,
                     close: bar.close,
                     quote_volume: None,
-                    open_interest: None,
                     volume: 0.0,
                 };
             }
