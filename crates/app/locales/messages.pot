@@ -1277,6 +1277,9 @@ msgstr ""
 msgid "Chime"
 msgstr ""
 
+msgid "China futures"
+msgstr ""
+
 msgid "Choose a Fib's levels with Levels on its bar, and save any drawing's style as a template."
 msgstr ""
 

@@ -60,7 +60,19 @@ VENUES = {
 EXTRA_HOLIDAYS = {
     # KRX: Constitution Day is a holiday again from 2026 (KRX notice, May 2026).
     "Seoul": [(dt.date(2026, 7, 17), "Constitution Day")],
+    # SSE/SHFE: 2027 from TianQin's trading calendar (the State Council's
+    # holiday notice, as the exchanges apply it).
+    "Shanghai": [
+        (dt.date(y, m, d), "")
+        for (y, m, d) in [
+            (2027, 1, 1), (2027, 2, 5), (2027, 2, 8), (2027, 2, 9), (2027, 2, 10), (2027, 2, 11),
+            (2027, 2, 12), (2027, 4, 5), (2027, 5, 3), (2027, 5, 4), (2027, 5, 5), (2027, 6, 9),
+            (2027, 9, 15), (2027, 10, 1), (2027, 10, 4), (2027, 10, 5), (2027, 10, 6), (2027, 10, 7),
+        ]
+    ],
 }
+# How far EXTRA_HOLIDAYS take a list past the project's last session.
+EXTRA_UNTIL = {"Shanghai": dt.date(2027, 12, 31)}
 # (date, open, close, lunch) — SGX's half days on the eves of Lunar New Year,
 # Christmas and New Year: trading until 12:00.
 EXTRA_SPECIAL = {
@@ -164,8 +176,9 @@ def venue_rows(venue, code, rules):
         if d.weekday() < 5 and d not in sessions:
             holidays.append((d, clean(named.get(d, ""))))
         d += dt.timedelta(days=1)
+    until = EXTRA_UNTIL.get(venue, last)
     for d, n in EXTRA_HOLIDAYS.get(venue, []):
-        if first <= d <= last and d not in [h for h, _ in holidays]:
+        if first <= d <= until and d not in [h for h, _ in holidays]:
             holidays.append((d, n))
     holidays.sort()
     special = []
@@ -185,7 +198,7 @@ def venue_rows(venue, code, rules):
         "open": r_open,
         "close": r_close,
         "break": r_break,
-        "until": last,
+        "until": until,
         "holidays": holidays,
         "special": special,
     }

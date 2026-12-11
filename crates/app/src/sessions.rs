@@ -88,6 +88,7 @@ fn market_color(key: &str) -> u32 {
         "sydney" => 0xBA68C8,
         "toronto" => 0xE57373,
         "saopaulo" => 0x9CCC65,
+        "china_futures" => 0xEC407A,
         _ => 0x90A4AE,
     }
 }
@@ -133,6 +134,18 @@ pub(crate) fn fx_window(s: &FxSession, now: i64) -> Option<(i64, i64)> {
 /// calendar (holidays, early closes, lunch breaks): (open now, the
 /// session's open and close, when it next changes).
 pub(crate) fn market_window(m: Market, now: i64) -> Option<(bool, (i64, i64), i64)> {
+    // China's futures: a night session is the next trading day's, and
+    // what's left runs to the end of the window it's in (the night, the
+    // morning break), not to the day's close.
+    if let Market::ChinaFutures(_) = m {
+        let (a, b) = calendar::next_window(m, now)?;
+        let day = Timestamp::from_millisecond(calendar::session_day(m, a)?)
+            .ok()?
+            .to_zoned(TimeZone::UTC)
+            .date();
+        let open = a <= now;
+        return Some((open, calendar::session_times(m, day)?, if open { b } else { a }));
+    }
     let tz = m.tz();
     let day = |ms: i64| {
         Timestamp::from_millisecond(ms)
@@ -691,6 +704,32 @@ mod tests {
         assert!(!open);
         assert_eq!(o, ms(2026, 12, 9, 9, 0, "Asia/Tokyo"));
         assert_eq!(next, ms(2026, 12, 9, 12, 30, "Asia/Tokyo"));
+    }
+
+    /// China's futures: Friday's night session is Monday's trading day,
+    /// with what's left to the night's end; none before a holiday.
+    #[test]
+    fn china_futures_nights_are_the_next_days() {
+        let m = crate::side::CAL_MARKETS
+            .iter()
+            .find(|m| m.key == "china_futures")
+            .unwrap()
+            .market;
+        let bj = "Asia/Shanghai";
+        // Friday 11 Dec 2026, 22:00 Beijing: open until 23:00, in
+        // Monday's session (Friday 21:00 to Monday 15:00).
+        let (open, hours, next) = market_window(m, ms(2026, 12, 11, 22, 0, bj)).unwrap();
+        assert!(open);
+        assert_eq!(hours, (ms(2026, 12, 11, 21, 0, bj), ms(2026, 12, 14, 15, 0, bj)));
+        assert_eq!(next, ms(2026, 12, 11, 23, 0, bj));
+        // 23:30: closed until Monday 09:00.
+        let (open, _, next) = market_window(m, ms(2026, 12, 11, 23, 30, bj)).unwrap();
+        assert!(!open);
+        assert_eq!(next, ms(2026, 12, 14, 9, 0, bj));
+        // The evening before the National Day holiday has no night.
+        let (open, _, next) = market_window(m, ms(2026, 9, 30, 22, 0, bj)).unwrap();
+        assert!(!open);
+        assert_eq!(next, ms(2026, 10, 8, 9, 0, bj));
     }
 
     /// The Calendar's one picker ticks the forex sessions too: with them
