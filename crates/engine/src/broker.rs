@@ -82,10 +82,20 @@ pub struct Props {
     /// bars inside them ([`magnifier_tf`]) where there are some.
     #[serde(default)]
     pub magnifier: bool,
+    /// `syminfo.pointvalue`: what a point of price is worth per contract
+    /// (a future's multiplier: 10 tonnes of rebar a lot). Profit, equity,
+    /// percent commission, sizing from cash or equity, and margin all
+    /// count price × quantity × this, as TradingView does. 1 elsewhere.
+    #[serde(default = "one")]
+    pub point_value: f64,
 }
 
 fn yes() -> bool {
     true
+}
+
+fn one() -> f64 {
+    1.0
 }
 
 /// The lower timeframe the bar magnifier looks inside a chart bar with:
@@ -147,6 +157,7 @@ impl Default for Props {
             limit_ticks: 0,
             standard_ohlc: false,
             magnifier: false,
+            point_value: 1.0,
         }
     }
 }
@@ -164,9 +175,10 @@ pub fn merge_json(base: &serde_json::Value, over: &serde_json::Value) -> serde_j
 
 impl Props {
     /// From Pine/Python `strategy(...)` arguments as JSON, for a symbol
-    /// with this tick size and minimum quantity ([`min_qty_for`]).
-    /// `pine_version` (set by the Pine compiler) picks v5's or v6's rules.
-    pub fn from_json(v: &serde_json::Value, mintick: f64, min_qty: f64) -> Props {
+    /// with this tick size, minimum quantity ([`min_qty_for`]) and point
+    /// value. `pine_version` (set by the Pine compiler) picks v5's or v6's
+    /// rules.
+    pub fn from_json(v: &serde_json::Value, mintick: f64, min_qty: f64, point_value: f64) -> Props {
         let d = Props::default();
         let f = |k: &str, def: f64| v.get(k).and_then(|x| x.as_f64()).unwrap_or(def);
         let s = |k: &str| v.get(k).and_then(|x| x.as_str()).unwrap_or("");
@@ -208,11 +220,17 @@ impl Props {
                 .and_then(|x| x.as_bool())
                 .unwrap_or(false),
             magnifier: v.get("use_bar_magnifier").and_then(|x| x.as_bool()).unwrap_or(false),
+            point_value: if point_value > 0.0 && point_value.is_finite() {
+                point_value
+            } else {
+                1.0
+            },
         }
     }
 
     /// The `strategy(...)` arguments these properties come from (the
-    /// inverse of [`Props::from_json`], minus `mintick`).
+    /// inverse of [`Props::from_json`], minus the symbol's `mintick`,
+    /// `min_qty` and `point_value`).
     pub fn to_json(&self) -> serde_json::Value {
         serde_json::json!({
             "initial_capital": self.initial_capital,
@@ -656,7 +674,8 @@ impl Broker {
         self.lots
             .iter()
             .map(|l| (price - l.price) * l.qty * if l.long { 1.0 } else { -1.0 })
-            .sum()
+            .sum::<f64>()
+            * self.props.point_value
     }
 
     pub fn equity_at(&self, price: f64) -> f64 {
@@ -708,7 +727,7 @@ impl Broker {
     fn commission(&self, qty: f64, price: f64) -> f64 {
         let v = self.props.commission_value;
         match self.props.commission {
-            Commission::Percent => qty * price * v / 100.0,
+            Commission::Percent => qty * price * self.props.point_value * v / 100.0,
             Commission::CashPerContract => qty * v,
             Commission::CashPerOrder => v,
         }
@@ -719,11 +738,13 @@ impl Broker {
     /// when worked out from cash or equity.
     pub fn default_qty(&self, price: f64) -> f64 {
         let v = self.props.qty_value;
+        // A contract's value at `price`.
+        let unit = price * self.props.point_value;
         let q = match self.props.qty_type {
             QtyType::Fixed => v,
             QtyType::Cash => {
                 if price > 0.0 {
-                    v / price
+                    v / unit
                 } else {
                     0.0
                 }
@@ -736,9 +757,9 @@ impl Broker {
                     let cash = self.equity_at(price) * v / 100.0;
                     let c = self.props.commission_value;
                     match self.props.commission {
-                        Commission::Percent => cash / (price * (1.0 + c / 100.0)),
-                        Commission::CashPerContract => cash / (price + c),
-                        Commission::CashPerOrder => (cash - c).max(0.0) / price,
+                        Commission::Percent => cash / (unit * (1.0 + c / 100.0)),
+                        Commission::CashPerContract => cash / (unit + c),
+                        Commission::CashPerOrder => (cash - c).max(0.0) / unit,
                     }
                 } else {
                     0.0
@@ -773,7 +794,7 @@ impl Broker {
         let used: f64 = self
             .lots
             .iter()
-            .map(|l| l.qty * price * self.margin_ratio(l.long))
+            .map(|l| l.qty * price * self.props.point_value * self.margin_ratio(l.long))
             .sum();
         self.equity_at(price) - used
     }
@@ -785,7 +806,7 @@ impl Broker {
         if r == 0.0 {
             return true;
         }
-        let need = qty * price * r;
+        let need = qty * price * self.props.point_value * r;
         let have = self.available_funds(price);
         need <= have + 1e-9 * have.abs().max(1.0)
     }
@@ -808,7 +829,7 @@ impl Broker {
         }
         let loss = avail / r;
         let m = self.props.min_qty;
-        let cover = (loss / price).abs();
+        let cover = (loss / (price * self.props.point_value)).abs();
         let cover = if m > 0.0 { (cover / m).trunc() * m } else { cover };
         let size = (cover * 4.0).min(pos.abs());
         if size <= 0.0 {
@@ -935,7 +956,8 @@ impl Broker {
             let exit_comm = self.commission(q, price);
             self.commission_paid += exit_comm;
             let dir = if lot.long { 1.0 } else { -1.0 };
-            let gross = (price - lot.price) * q * dir;
+            let pv = self.props.point_value;
+            let gross = (price - lot.price) * q * dir * pv;
             let pnl = gross - entry_comm - exit_comm;
             // The exit price counts too (an exit at the open of a gap bar).
             let (hi, lo) = (lot.hi.max(price), lot.lo.min(price));
@@ -959,8 +981,8 @@ impl Broker {
                 },
                 commission: entry_comm + exit_comm,
                 entry_commission: entry_comm,
-                runup: ((best - lot.price) * q * dir).max(0.0),
-                drawdown: ((worst - lot.price) * q * dir).min(0.0),
+                runup: ((best - lot.price) * q * dir * pv).max(0.0),
+                drawdown: ((worst - lot.price) * q * dir * pv).min(0.0),
                 entry_comment: lot.comment.clone(),
                 exit_comment: comment.to_string(),
             });
@@ -1768,8 +1790,9 @@ mod tests {
             limit_ticks: 2,
             standard_ohlc: true,
             magnifier: true,
+            point_value: 10.0,
         };
-        assert_eq!(Props::from_json(&p.to_json(), 0.5, 0.0), p);
+        assert_eq!(Props::from_json(&p.to_json(), 0.5, 0.0, 10.0), p);
         let base = Props::default();
         let d = p.diff_json(&base);
         assert_eq!(d.as_object().map(|o| o.len()), Some(16));
@@ -1835,6 +1858,45 @@ mod tests {
         assert_eq!((t.runup, t.drawdown), (2.0, -1.0));
         assert_eq!(b.position, vec![0.0, 1.0, 0.0, 0.0]);
         assert_eq!(b.equity[1], 1_000_000.0 + 0.5);
+    }
+
+    /// A future's multiplier (10 tonnes of rebar a lot): profit, run-up,
+    /// equity, percent commission and sizing from cash all count it.
+    #[test]
+    fn a_point_is_worth_the_contracts_multiplier() {
+        let bars = [
+            bar(0, 10.0, 11.0, 9.0, 10.0),
+            bar(1, 12.0, 13.0, 11.0, 12.5),
+            bar(2, 14.0, 15.0, 13.0, 14.0),
+            bar(3, 15.0, 16.0, 14.0, 15.0),
+        ];
+        let props = Props {
+            point_value: 10.0,
+            commission_value: 0.1,
+            ..Props::default()
+        };
+        let b = run(&bars, props.clone(), |i, b| {
+            if i == 0 {
+                b.submit(Order::market("L", OrderKind::Entry, true));
+            }
+            if i == 1 {
+                b.submit(Order::market("L", OrderKind::Close, true));
+            }
+        });
+        let t = &b.trades[0];
+        // 2 points × 10, less 0.1% of 120 in and of 140 out.
+        assert!((t.pnl - (20.0 - 0.12 - 0.14)).abs() < 1e-9, "{}", t.pnl);
+        assert_eq!((t.runup, t.drawdown), (20.0, -10.0));
+        // Open: half a point × 10 (commission goes with the trade's close).
+        assert_eq!(b.equity[1], 1_000_000.0 + 5.0);
+        // 1,200 of cash buys one contract at 120 a contract.
+        let cash = Broker::new(Props {
+            qty_type: QtyType::Cash,
+            qty_value: 1200.0,
+            commission_value: 0.0,
+            ..props
+        });
+        assert_eq!(cash.default_qty(12.0), 10.0);
     }
 
     #[test]
@@ -2294,11 +2356,16 @@ mod tests {
 
     #[test]
     fn version_picks_the_default_margin() {
-        let v5 = Props::from_json(&serde_json::json!({"pine_version": 5}), 0.01, 1.0);
+        let v5 = Props::from_json(&serde_json::json!({"pine_version": 5}), 0.01, 1.0, 1.0);
         assert_eq!((v5.margin_long, v5.margin_short, v5.nearest_exit), (0.0, 0.0, false));
-        let v6 = Props::from_json(&serde_json::json!({"pine_version": 6}), 0.01, 1.0);
+        let v6 = Props::from_json(&serde_json::json!({"pine_version": 6}), 0.01, 1.0, 1.0);
         assert_eq!((v6.margin_long, v6.margin_short, v6.nearest_exit), (100.0, 100.0, true));
-        let set = Props::from_json(&serde_json::json!({"pine_version": 5, "margin_long": 50}), 0.01, 1.0);
+        let set = Props::from_json(
+            &serde_json::json!({"pine_version": 5, "margin_long": 50}),
+            0.01,
+            1.0,
+            1.0,
+        );
         assert_eq!((set.margin_long, set.margin_short), (50.0, 0.0));
     }
 

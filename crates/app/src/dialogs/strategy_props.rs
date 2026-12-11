@@ -84,9 +84,10 @@ impl App {
         };
         let mintick = self.chart.symbol.tick_size;
         let min_qty = crate::pine_host::min_qty_of(&self.chart.symbol);
-        let base = Props::from_json(&run.props, mintick, min_qty);
+        let pv = opentern_core::point_value(&self.chart.symbol.id);
+        let base = Props::from_json(&run.props, mintick, min_qty, pv);
         let over = self.strategy_overrides(&run.file);
-        let p = Props::from_json(&opentern_engine::merge_json(&run.props, &over), mintick, min_qty);
+        let p = Props::from_json(&opentern_engine::merge_json(&run.props, &over), mintick, min_qty, pv);
         let name = self
             .chart
             .studies

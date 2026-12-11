@@ -161,6 +161,7 @@ impl Tq {
         self.ask(Ask::List { reply })?;
         let list = list.recv_timeout(LIST).map_err(|_| Error::Offline)??;
         opentern_core::set_contract_roles(roles(&list));
+        opentern_core::set_point_values(multipliers(&list));
         Ok(list
             .into_iter()
             .filter(|i| code(i.instrument_id.as_str()).is_some())
@@ -458,6 +459,18 @@ fn roles(list: &[InstrumentInfo]) -> HashMap<String, opentern_core::ContractRole
     out
 }
 
+/// Each product's multiplier (`SHFE.rb` → 10 tonnes a lot), from its
+/// contracts: strategies count a point of price as worth this.
+fn multipliers(list: &[InstrumentInfo]) -> HashMap<String, f64> {
+    list.iter()
+        .filter(|i| i.ins_class == tqsdk_rs::InstrumentClass::Future)
+        .filter_map(|i| {
+            let m = i.volume_multiple.filter(|m| *m > 0.0)?;
+            Some((opentern_core::calendar::china_product(i.instrument_id.as_str())?, m))
+        })
+        .collect()
+}
+
 /// A quote's latest price and previous settlement, once both are in.
 fn price(q: &LiveRef<Quote>) -> Option<(f64, f64)> {
     q.with(|q| {
@@ -749,6 +762,14 @@ mod tests {
                 .filter_map(|s| Some((s.id.clone(), opentern_core::contract_role(&s.id)?)))
                 .collect();
             println!("roles {product}: {roles:?}");
+        }
+        for id in [
+            "TQ:SHFE.rb2705",
+            "TQ:KQ.m@SHFE.au",
+            "TQ:CFFEX.IF2612",
+            "TQ:KQ.m@SHFE.rb_OI",
+        ] {
+            println!("point value {id}: {}", opentern_core::point_value(id));
         }
         // Each product's night session, as TianQin gave it.
         for id in [

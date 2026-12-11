@@ -283,6 +283,28 @@ pub fn set_contract_roles(roles: std::collections::HashMap<String, ContractRole>
     *ROLES.write().unwrap_or_else(|e| e.into_inner()) = Some(roles);
 }
 
+static POINT_VALUES: std::sync::RwLock<Option<std::collections::HashMap<String, f64>>> = std::sync::RwLock::new(None);
+
+/// China's futures' multipliers by product (`SHFE.rb` → 10), from
+/// TianQin's list, replacing the last ones.
+pub fn set_point_values(values: std::collections::HashMap<String, f64>) {
+    *POINT_VALUES.write().unwrap_or_else(|e| e.into_inner()) = Some(values);
+}
+
+/// What a point of price is worth per contract (`syminfo.pointvalue`): a
+/// Chinese future's multiplier once TianQin's list is in (its main
+/// contract and index too); 1 for anything else, open interest included.
+pub fn point_value(id: &str) -> f64 {
+    let Some(code) = id.strip_prefix("TQ:").filter(|c| !c.ends_with("_OI")) else {
+        return 1.0;
+    };
+    let Some(product) = crate::calendar::china_product(code) else {
+        return 1.0;
+    };
+    let values = POINT_VALUES.read().unwrap_or_else(|e| e.into_inner());
+    values.as_ref().and_then(|v| v.get(&product).copied()).unwrap_or(1.0)
+}
+
 /// A symbol's role, if it's a main or next contract.
 pub fn contract_role(id: &str) -> Option<ContractRole> {
     ROLES
@@ -844,6 +866,19 @@ impl SearchFilter {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn china_futures_points_are_worth_their_multiplier() {
+        set_point_values([("SHFE.rb".to_string(), 10.0)].into());
+        // Contracts, the main contract and the index share the product's.
+        for id in ["TQ:SHFE.rb2705", "TQ:KQ.m@SHFE.rb", "TQ:KQ.i@SHFE.rb"] {
+            assert_eq!(point_value(id), 10.0, "{id}");
+        }
+        // Open interest, unknown products and everything else: 1.
+        for id in ["TQ:SHFE.rb2705_OI", "TQ:DCE.m2705", "NASDAQ:AAPL", "BINANCE:BTCUSDT"] {
+            assert_eq!(point_value(id), 1.0, "{id}");
+        }
+    }
 
     #[test]
     fn china_futures_go_by_their_chinese_name() {

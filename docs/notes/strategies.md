@@ -8,6 +8,14 @@ Moved out of `AGENTS.md` (Nov 2026) to keep the briefing short. Keep it current:
   trailing stops, OCA cancel/reduce, exit `qty_percent` of the entered size,
   `allow_entry_in`, running max drawdown/run-up, and **pyramiding fixed to TradingView's
   rule** (0 and 1 = one entry). `docs/metrics.md` records the fill model.
+- **Point value** (`Props::point_value`, `syminfo.pointvalue`): a future's
+  multiplier, as TradingView counts it: profit, run-up and drawdown, open
+  profit and equity, percent commission, sizing from cash or equity, margin
+  and margin calls all take price × quantity × it (per-contract and
+  per-order commission don't). 1 for everything but China's futures, whose
+  multipliers come from TianQin's list (`opentern_core::point_value`; a
+  script's environment key holds it, so strategies run again once the list
+  is in). `a_point_is_worth_the_contracts_multiplier`.
 - With `calc_on_order_fills`, Pine resumes the simulated OHLC path after
   each fill group. Fills at one tick are grouped, and a reversal's two
   legs are one group: the script never sees the flat position between them
