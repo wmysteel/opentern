@@ -1395,6 +1395,9 @@ msgstr "केवल बंद बार"
 msgid "Closed {0}."
 msgstr "{0} बंद किया।"
 
+msgid "Closed|market"
+msgstr ""
+
 msgid "Closer to TradingView"
 msgstr "TradingView के और क़रीब"
 
@@ -4546,6 +4549,9 @@ msgid "Opentern {0} is ready to install from the rail."
 msgstr "Opentern {0} साइड बार से इंस्टॉल के लिए तैयार है।"
 
 msgid "Opentern {version}"
+msgstr ""
+
+msgid "Open|market"
 msgstr ""
 
 msgid "Open|price"

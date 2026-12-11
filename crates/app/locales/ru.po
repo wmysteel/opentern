@@ -1395,6 +1395,9 @@ msgstr "Только закрытые бары"
 msgid "Closed {0}."
 msgstr "{0}: закрыто."
 
+msgid "Closed|market"
+msgstr ""
+
 msgid "Closer to TradingView"
 msgstr "Ближе к TradingView"
 
@@ -4546,6 +4549,9 @@ msgid "Opentern {0} is ready to install from the rail."
 msgstr "Opentern {0} можно установить с боковой панели."
 
 msgid "Opentern {version}"
+msgstr ""
+
+msgid "Open|market"
 msgstr ""
 
 msgid "Open|price"

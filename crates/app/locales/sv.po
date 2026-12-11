@@ -1395,6 +1395,9 @@ msgstr "Bara stängda staplar"
 msgid "Closed {0}."
 msgstr "Stängde {0}."
 
+msgid "Closed|market"
+msgstr ""
+
 msgid "Closer to TradingView"
 msgstr "Närmare TradingView"
 
@@ -4546,6 +4549,9 @@ msgid "Opentern {0} is ready to install from the rail."
 msgstr "Opentern {0} kan installeras från sidofältet."
 
 msgid "Opentern {version}"
+msgstr ""
+
+msgid "Open|market"
 msgstr ""
 
 msgid "Open|price"

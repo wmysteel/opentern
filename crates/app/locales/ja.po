@@ -1395,6 +1395,9 @@ msgstr "確定足のみ"
 msgid "Closed {0}."
 msgstr "{0}を決済しました。"
 
+msgid "Closed|market"
+msgstr ""
+
 msgid "Closer to TradingView"
 msgstr "TradingView にさらに近く"
 
@@ -4546,6 +4549,9 @@ msgid "Opentern {0} is ready to install from the rail."
 msgstr "Opentern {0}はサイドのバーからインストールできます。"
 
 msgid "Opentern {version}"
+msgstr ""
+
+msgid "Open|market"
 msgstr ""
 
 msgid "Open|price"

@@ -4311,6 +4311,15 @@ fn legend(
                         (tip, 14.0)
                     }
                 };
+                // The state in words after the dot.
+                let word = match state {
+                    opentern_core::calendar::State::Open => trc("market", "Open"),
+                    opentern_core::calendar::State::Closed(_) => trc("market", "Closed"),
+                };
+                let g = painter.layout_no_wrap(word.to_string(), theme::regular(11.5), col);
+                let gw = g.size().x;
+                painter.galley(pos2(xx + w, c.y - g.size().y / 2.0), g, col);
+                let w = w + gw + 4.0;
                 let hit = Rect::from_center_size(c + vec2((w - 14.0) / 2.0, 0.0), vec2(w, 14.0));
                 ui.interact(hit, ui.id().with("market-state"), Sense::hover())
                     .on_hover_text(tip);

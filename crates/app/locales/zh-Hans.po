@@ -1395,6 +1395,9 @@ msgstr "仅已收盘的 K 线"
 msgid "Closed {0}."
 msgstr "已平仓 {0}。"
 
+msgid "Closed|market"
+msgstr "闭市"
+
 msgid "Closer to TradingView"
 msgstr "更接近 TradingView"
 
@@ -4547,6 +4550,9 @@ msgstr "Opentern {0} 可从侧边栏安装。"
 
 msgid "Opentern {version}"
 msgstr ""
+
+msgid "Open|market"
+msgstr "开市"
 
 msgid "Open|price"
 msgstr "开盘"

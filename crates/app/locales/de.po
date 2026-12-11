@@ -1395,6 +1395,9 @@ msgstr "Nur abgeschlossene Bars"
 msgid "Closed {0}."
 msgstr "{0} geschlossen."
 
+msgid "Closed|market"
+msgstr ""
+
 msgid "Closer to TradingView"
 msgstr "Näher an TradingView"
 
@@ -4547,6 +4550,9 @@ msgstr "Opentern {0} kann über die Seitenleiste installiert werden."
 
 msgid "Opentern {version}"
 msgstr "Opentern {version}"
+
+msgid "Open|market"
+msgstr ""
 
 msgid "Open|price"
 msgstr "Eröffnung"
