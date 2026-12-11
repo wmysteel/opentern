@@ -7,6 +7,9 @@
 - **The chart says whether its market is open.** After the dot in the legend, Open or Closed in words (hover it for when it opens next). Charts show TianQin's latest 10,000 bars of each interval (a free account can't download older history) and update live, night sessions included. TianQin can't use a proxy: while one is set in Settings, TianQin's charts say so.
 - **China futures in the Calendar.** The Calendar widget lists China's futures exchanges with the other markets: their sessions, the next open or close, and their holidays, now known to the end of 2027 (also for Shanghai's stocks).
 
+### Changed
+- **Open Interest is a line** instead of candles, easier to follow under the price.
+
 ## 0.3.21 (2026-12-11)
 
 Open interest tickers for every perpetual, an upside-down price scale, Shift and Ctrl while drawing, and update checks every 6 hours while Opentern stays open.
