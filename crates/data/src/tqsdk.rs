@@ -29,7 +29,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tqsdk_rs::{
     Access, AuthSource, ConnectOptions, InstrumentInfo, Kline, LiveRef, Quote, Readiness, SecretString, SeriesRef,
-    TqApi,
+    Tick, TqApi,
 };
 
 /// The exchange prefix of TianQin's symbols.
@@ -55,6 +55,24 @@ const TICK: Duration = Duration::from_millis(200);
 const QUOTE: Duration = Duration::from_secs(5);
 /// Fetching search's list: every contract's details.
 const LIST: Duration = Duration::from_secs(120);
+/// The ticks a depth stream's window holds: more than ever come between
+/// two looks.
+const DEPTH_WIDTH: usize = 50;
+
+/// One of TianQin's snapshots of a contract (every 500 ms or so; it has no
+/// trade-by-trade feed), for the Order flow panel.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Depth {
+    /// Exchange time, ms.
+    pub time: i64,
+    pub last: f64,
+    /// Traded in the trading day so far.
+    pub volume: f64,
+    /// Best first: (price, amount). Five levels on SHFE and INE, one
+    /// elsewhere.
+    pub bids: Vec<(f64, f64)>,
+    pub asks: Vec<(f64, f64)>,
+}
 
 /// A window's last two bars: the one that just closed, the forming one.
 type Update = (Option<Bar>, Bar);
@@ -93,6 +111,12 @@ enum Ask {
     },
     /// The details of every live contract, main contract and index.
     List { reply: Sender<Result<Vec<InstrumentInfo>>> },
+    /// A symbol's latest snapshot, then every new one, until the receiver
+    /// goes.
+    Depth {
+        symbol: tqsdk_rs::Symbol,
+        tx: Sender<Depth>,
+    },
 }
 
 /// The connection's thread, with the account it logged in with.
@@ -167,6 +191,17 @@ impl Tq {
             .filter(|i| code(i.instrument_id.as_str()).is_some())
             .map(symbol_of)
             .collect())
+    }
+
+    /// The symbol's latest snapshot, then every new one: the stream ends
+    /// when the connection does.
+    pub fn depth(&self, sym: &Symbol) -> Result<Receiver<Depth>> {
+        let (tx, rx) = crossbeam_channel::unbounded();
+        self.ask(Ask::Depth {
+            symbol: symbol(sym)?,
+            tx,
+        })?;
+        Ok(rx)
     }
 
     /// The latest price and the previous settlement, which China's futures
@@ -310,6 +345,8 @@ async fn serve(mut api: TqApi, asks: Receiver<Ask>) {
     let mut watches: Vec<(SeriesRef<Kline>, bool, Sender<Update>)> = Vec::new();
     let mut quotes: HashMap<String, LiveRef<Quote>> = HashMap::new();
     let mut quoting: Vec<(LiveRef<Quote>, QuoteReply, Instant)> = Vec::new();
+    // Each depth stream's window and the time of the last tick it passed on.
+    let mut depths: Vec<(SeriesRef<Tick>, i64, Sender<Depth>)> = Vec::new();
     loop {
         loop {
             match asks.try_recv() {
@@ -358,6 +395,12 @@ async fn serve(mut api: TqApi, asks: Receiver<Ask>) {
                 Ok(Ask::List { reply }) => {
                     let _ = reply.send(list(&mut api).await);
                 }
+                Ok(Ask::Depth { symbol, tx }) => {
+                    // A window that can't open drops `tx`: the stream ends.
+                    if let Ok(w) = api.get_tick_serial(symbol, DEPTH_WIDTH) {
+                        depths.push((w, i64::MIN, tx));
+                    }
+                }
                 Err(TryRecvError::Empty) => break,
                 Err(TryRecvError::Disconnected) => {
                     let _ = api.close().await;
@@ -397,6 +440,60 @@ async fn serve(mut api: TqApi, asks: Receiver<Ask>) {
                 None => true,
             },
         );
+        depths.retain_mut(|(w, last, tx)| {
+            if pulse.series_change(w).is_none() {
+                return true;
+            }
+            let new = fresh(w, last);
+            new.into_iter().all(|d| tx.send(d).is_ok())
+        });
+    }
+}
+
+/// The window's ticks after `last` (on the first look only the newest:
+/// the others came before the stream began), and `last` moved to it.
+fn fresh(w: &SeriesRef<Tick>, last: &mut i64) -> Vec<Depth> {
+    let ticks: Vec<Tick> = w
+        .with_columns(|v| (0..v.len()).filter_map(|i| v.row(i)).collect())
+        .unwrap_or_default();
+    let Some(newest) = ticks.last().map(|t| t.datetime_ns) else {
+        return Vec::new();
+    };
+    let first = *last == i64::MIN;
+    let after = *last;
+    *last = (*last).max(newest);
+    if first {
+        return vec![depth(&ticks[ticks.len() - 1])];
+    }
+    ticks.iter().filter(|t| t.datetime_ns > after).map(depth).collect()
+}
+
+fn depth(t: &Tick) -> Depth {
+    let side = |levels: [(f64, i64); 5]| -> Vec<(f64, f64)> {
+        levels
+            .into_iter()
+            .take_while(|(p, q)| p.is_finite() && *p > 0.0 && *q > 0)
+            .map(|(p, q)| (p, q as f64))
+            .collect()
+    };
+    Depth {
+        time: t.datetime_ns / 1_000_000,
+        last: t.last_price,
+        volume: t.volume as f64,
+        bids: side([
+            (t.bid_price1, t.bid_volume1),
+            (t.bid_price2, t.bid_volume2),
+            (t.bid_price3, t.bid_volume3),
+            (t.bid_price4, t.bid_volume4),
+            (t.bid_price5, t.bid_volume5),
+        ]),
+        asks: side([
+            (t.ask_price1, t.ask_volume1),
+            (t.ask_price2, t.ask_volume2),
+            (t.ask_price3, t.ask_volume3),
+            (t.ask_price4, t.ask_volume4),
+            (t.ask_price5, t.ask_volume5),
+        ]),
     }
 }
 
@@ -784,6 +881,16 @@ mod tests {
             );
         }
         println!("quote: {:?}", tq.quote(&sym).expect("quote"));
+        // The Order flow panel's snapshots: SHFE's five levels, DCE's one.
+        for (id, levels) in [("TQ:KQ.m@SHFE.rb", 5), ("TQ:KQ.m@DCE.m", 1)] {
+            let rx = tq.depth(&Symbol::bare(id)).expect("depth");
+            let d = rx.recv_timeout(Duration::from_secs(30)).expect("a snapshot");
+            println!("depth {id}: {d:?}, then {} in 3 s", {
+                std::thread::sleep(Duration::from_secs(3));
+                rx.try_iter().count()
+            });
+            assert_eq!((d.bids.len(), d.asks.len()), (levels, levels));
+        }
         for tf in ["1m", "1h", "1D", "1W"] {
             let tf = Timeframe::parse(tf).unwrap();
             let bars = tq.latest(&sym, tf, WIDTH).expect("latest");

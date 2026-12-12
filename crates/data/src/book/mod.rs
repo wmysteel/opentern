@@ -11,6 +11,7 @@
 //! says so ([`Status::Unsupported`]), and a connection that's down or
 //! resyncing says that too. Demo mode alone runs a made-up market.
 
+mod tianqin;
 mod venues;
 
 #[cfg(test)]
@@ -36,6 +37,9 @@ pub enum Side {
 pub enum Unsupported {
     /// Stocks, forex, indices: no free public book.
     Market,
+    /// Why the source can't be asked (TianQin without an account, behind a
+    /// proxy), as the charts say it.
+    Said(&'static str),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -504,6 +508,10 @@ fn run(sym: &Symbol, demo: bool, shared: &Shared, wake: &Wake) {
     let mut st = State::new();
     if demo {
         demo_session(&mut st, shared, wake);
+        return;
+    }
+    if sym.exchange() == crate::tqsdk::EXCHANGE {
+        tianqin::run(sym, &mut st, shared, wake);
         return;
     }
     let mut venue = match venues::for_symbol(sym) {

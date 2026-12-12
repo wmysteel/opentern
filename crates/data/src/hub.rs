@@ -648,6 +648,12 @@ fn creds() -> &'static RwLock<Credentials> {
     C.get_or_init(|| RwLock::new(Credentials::default()))
 }
 
+/// TianQin with the account in Settings, if there's one.
+pub(crate) fn tianqin() -> Option<crate::tqsdk::Tq> {
+    let (user, password) = creds().read().unwrap_or_else(|e| e.into_inner()).tqsdk.clone()?;
+    Some(crate::tqsdk::Tq::new(&user, &password))
+}
+
 /// A provider that can't be used yet, and says why.
 struct Missing(String);
 
@@ -922,8 +928,7 @@ fn daily_snapshot(sym: &Symbol) -> Option<crate::pricefeed::Snapshot> {
 fn daily_quote(sym: &Symbol) -> Option<(f64, f64)> {
     // TianQin's own quote: its daily window would stay open for good.
     if sym.exchange() == crate::tqsdk::EXCHANGE {
-        let (user, password) = creds().read().unwrap_or_else(|e| e.into_inner()).tqsdk.clone()?;
-        return crate::tqsdk::Tq::new(&user, &password).quote(sym);
+        return tianqin()?.quote(sym);
     }
     let p = provider_for(sym, false);
     let bars = p.latest(sym, Timeframe::parse("1D")?, 2).ok()?;

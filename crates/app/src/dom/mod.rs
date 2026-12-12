@@ -235,6 +235,7 @@ impl App {
             Status::Unsupported(why) => {
                 let text = match why {
                     Unsupported::Market => tr("There's no free order book for this market. Crypto exchanges have one."),
+                    Unsupported::Said(why) => tr(why),
                 };
                 self.dom_message(ui, t, text);
             }
