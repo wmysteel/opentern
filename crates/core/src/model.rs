@@ -853,8 +853,17 @@ impl SearchFilter {
     pub fn admits(&self, s: &Symbol) -> bool {
         // Open interest is about perpetuals: it shows with them.
         let perp = s.kind == AssetKind::Crypto && (s.ticker().ends_with(".P") || oi_perp(&s.id).is_some());
+        // China's futures (TianQin's `TQ:`) go by the exchange in their
+        // code: `SHFE.rb2705`, `KQ.m@SHFE.rb`.
+        let exchange = match s.exchange() {
+            "TQ" => {
+                let code = s.ticker().rsplit_once('@').map_or(s.ticker(), |(_, c)| c);
+                code.split_once('.').map_or(code, |(ex, _)| ex)
+            }
+            ex => ex,
+        };
         self.kind.is_none_or(|k| s.kind == k)
-            && (self.exchanges.is_empty() || self.exchanges.iter().any(|e| s.exchange() == e))
+            && (self.exchanges.is_empty() || self.exchanges.iter().any(|e| exchange == e))
             && self.perp.is_none_or(|p| s.kind == AssetKind::Crypto && perp == p)
     }
 
@@ -866,6 +875,23 @@ impl SearchFilter {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn china_futures_filter_by_their_exchange() {
+        let f = SearchFilter {
+            exchanges: vec!["SHFE".into()],
+            ..SearchFilter::default()
+        };
+        for (id, admitted) in [
+            ("TQ:SHFE.rb2705", true),
+            ("TQ:KQ.m@SHFE.rb", true),
+            ("TQ:KQ.i@SHFE.rb", true),
+            ("TQ:DCE.m2705", false),
+            ("TQ:KQ.m@DCE.m", false),
+        ] {
+            assert_eq!(f.admits(&Symbol::bare(id)), admitted, "{id}");
+        }
+    }
 
     #[test]
     fn china_futures_points_are_worth_their_multiplier() {

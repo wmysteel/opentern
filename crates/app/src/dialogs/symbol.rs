@@ -84,11 +84,12 @@ const FILTERS: [(&str, Option<AssetKind>); 8] = [
     (nt!("Commodities"), Some(AssetKind::Commodity)),
 ];
 
-use AssetKind::{Commodity, Crypto, Forex, Fund, Stock};
+use AssetKind::{Commodity, Crypto, Forex, Fund, Futures, Stock};
 
 /// The exchanges the filter offers: id prefix, name, and the kinds they
-/// list. Indices and futures come from too many places to pick between.
-const VENUES: [(&str, &str, &[AssetKind]); 20] = [
+/// list. Indices come from too many places to pick between; futures are
+/// China's exchanges (TianQin's codes carry them: `SearchFilter::admits`).
+const VENUES: [(&str, &str, &[AssetKind]); 26] = [
     ("BINANCE", "Binance", &[Crypto]),
     ("BYBIT", "Bybit", &[Crypto]),
     ("OKX", "OKX", &[Crypto]),
@@ -109,6 +110,12 @@ const VENUES: [(&str, &str, &[AssetKind]); 20] = [
     ("NYMEX", "NYMEX", &[Commodity]),
     ("CBOT", "CBOT", &[Commodity]),
     ("ICEUS", "ICE US", &[Commodity]),
+    ("SHFE", "SHFE", &[Futures]),
+    ("DCE", "DCE", &[Futures]),
+    ("CZCE", "CZCE", &[Futures]),
+    ("CFFEX", "CFFEX", &[Futures]),
+    ("INE", "INE", &[Futures]),
+    ("GFEX", "GFEX", &[Futures]),
 ];
 
 /// The exchanges to pick from under `kind` (all of them for All).
