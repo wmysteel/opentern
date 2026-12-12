@@ -340,6 +340,9 @@ msgstr "Lägg till nivå"
 msgid "Add section"
 msgstr "Lägg till avsnitt"
 
+msgid "Add symbol"
+msgstr "Lägg till symbol"
+
 msgid "Add to chart"
 msgstr "Lägg till i diagrammet"
 
@@ -666,6 +669,9 @@ msgstr "Auto anpassar sig efter ljusen; indikatorer långt från priset hamnar u
 msgid "Auto-center"
 msgstr "Centrera automatiskt"
 
+msgid "Autosave"
+msgstr "Spara automatiskt"
+
 msgid "Average"
 msgstr "Medelvärde"
 
@@ -828,9 +834,6 @@ msgstr "Staplar"
 msgid "Bars per symbol"
 msgstr "Staplar per symbol"
 
-msgid "Bars style"
-msgstr "Stapelstil"
-
 msgid "Base Line"
 msgstr "Baslinje"
 
@@ -959,6 +962,12 @@ msgstr "Brasilianska marknader"
 
 msgid "Brazilian stocks"
 msgstr "Brasilianska aktier"
+
+msgid "Bring forward"
+msgstr "Flytta framåt"
+
+msgid "Bring to front"
+msgstr "Längst fram"
 
 msgid "Brush"
 msgstr "Pensel"
@@ -1920,11 +1929,11 @@ msgstr "Ta bort"
 msgid "Delete alert"
 msgstr "Ta bort larm"
 
+msgid "Delete alerts"
+msgstr "Ta bort larm"
+
 msgid "Delete all"
 msgstr "Ta bort alla"
-
-msgid "Delete all alerts"
-msgstr "Ta bort alla larm"
 
 msgid "Delete every alert. This can't be undone."
 msgstr "Tar bort alla larm. Det går inte att ångra."
@@ -1937,6 +1946,9 @@ msgstr "Ta bort för gott"
 
 msgid "Delete list"
 msgstr "Ta bort lista"
+
+msgid "Delete only triggered"
+msgstr "Ta bort endast utlösta"
 
 msgid "Delete the selected drawing"
 msgstr "Ta bort den valda ritningen"
@@ -2015,6 +2027,9 @@ msgstr ""
 
 msgid "Diwali Laxmi Pujan"
 msgstr ""
+
+msgid "Don't save"
+msgstr "Spara inte"
 
 msgid "Donchian Channels"
 msgstr "Donchiankanaler"
@@ -2722,6 +2737,15 @@ msgstr "Bruttomarginal"
 
 msgid "Gross profit"
 msgstr "Bruttovinst"
+
+msgid "Group"
+msgstr "Gruppera"
+
+msgid "Group selected drawings"
+msgstr "Gruppera valda ritningar"
+
+msgid "Group {n}"
+msgstr "Grupp {n}"
 
 msgid "Growth and margins"
 msgstr "Tillväxt och marginaler"
@@ -3592,6 +3616,9 @@ msgstr ""
 msgid "Mahatma Gandhi Jayanti"
 msgstr ""
 
+msgid "Main"
+msgstr "Huvud"
+
 msgid "Main chart"
 msgstr "Huvuddiagrammet"
 
@@ -4395,6 +4422,9 @@ msgstr "Av varje avsluts värde"
 
 msgid "Off"
 msgstr "Av"
+
+msgid "Off: changes are kept only when you save the layout"
+msgstr "Av: ändringar sparas bara när du sparar layouten"
 
 msgid "Offset"
 msgstr "Förskjutning"
@@ -5662,6 +5692,9 @@ msgstr "Spara som"
 msgid "Save as default"
 msgstr "Spara som standard"
 
+msgid "Save changes to “{name}”?"
+msgstr "Spara ändringarna i ”{name}”?"
+
 msgid "Save chart template"
 msgstr "Spara diagrammall"
 
@@ -5838,6 +5871,9 @@ msgstr "Skicka ett testmejl"
 msgid "Send a test message"
 msgstr "Skicka ett testmeddelande"
 
+msgid "Send backward"
+msgstr "Flytta bakåt"
+
 msgid "Send to"
 msgstr "Skicka till"
 
@@ -5846,6 +5882,9 @@ msgstr "Skicka till en enhet i närheten"
 
 msgid "Send to another device"
 msgstr "Skicka till en annan enhet"
+
+msgid "Send to back"
+msgstr "Längst bak"
 
 msgid "Sending"
 msgstr "Skickar"
@@ -7069,6 +7108,9 @@ msgstr "Ultra"
 msgid "Undo"
 msgstr "Ångra"
 
+msgid "Ungroup"
+msgstr "Dela upp grupp"
+
 msgid "Union Budget session"
 msgstr "Budgetsession"
 
@@ -7303,14 +7345,14 @@ msgstr "Victoriadagen"
 msgid "Visibility"
 msgstr "Synlighet"
 
-msgid "Visibility on intervals"
-msgstr "Synlighet per intervall"
-
 msgid "Visible Average Price"
 msgstr "Synligt snittpris"
 
 msgid "Visible as {0}"
 msgstr "Synlig som {0}"
+
+msgid "Visual order and visibility on intervals"
+msgstr "Visuell ordning och synlighet per intervall"
 
 msgid "Vol {0}"
 msgstr "Vol {0}"

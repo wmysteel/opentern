@@ -340,6 +340,9 @@ msgstr "Adicionar nível"
 msgid "Add section"
 msgstr "Adicionar seção"
 
+msgid "Add symbol"
+msgstr "Adicionar ativo"
+
 msgid "Add to chart"
 msgstr "Adicionar ao gráfico"
 
@@ -666,6 +669,9 @@ msgstr "O automático se ajusta aos candles; indicadores longe do preço ficam f
 msgid "Auto-center"
 msgstr "Centralizar sozinho"
 
+msgid "Autosave"
+msgstr "Salvar automaticamente"
+
 msgid "Average"
 msgstr "Média"
 
@@ -828,9 +834,6 @@ msgstr "Barras"
 msgid "Bars per symbol"
 msgstr "Barras por símbolo"
 
-msgid "Bars style"
-msgstr "Estilo das barras"
-
 msgid "Base Line"
 msgstr "Linha base"
 
@@ -959,6 +962,12 @@ msgstr "Mercados brasileiros"
 
 msgid "Brazilian stocks"
 msgstr "Ações brasileiras"
+
+msgid "Bring forward"
+msgstr "Trazer para a frente"
+
+msgid "Bring to front"
+msgstr "Trazer para o primeiro plano"
 
 msgid "Brush"
 msgstr "Pincel"
@@ -1920,11 +1929,11 @@ msgstr "Excluir"
 msgid "Delete alert"
 msgstr "Excluir alerta"
 
+msgid "Delete alerts"
+msgstr "Excluir alertas"
+
 msgid "Delete all"
 msgstr "Excluir todos"
-
-msgid "Delete all alerts"
-msgstr "Excluir todos os alertas"
 
 msgid "Delete every alert. This can't be undone."
 msgstr "Exclui todos os alertas. Não dá para desfazer."
@@ -1937,6 +1946,9 @@ msgstr "Excluir de vez"
 
 msgid "Delete list"
 msgstr "Excluir lista"
+
+msgid "Delete only triggered"
+msgstr "Excluir somente disparados"
 
 msgid "Delete the selected drawing"
 msgstr "Excluir o desenho selecionado"
@@ -2015,6 +2027,9 @@ msgstr ""
 
 msgid "Diwali Laxmi Pujan"
 msgstr ""
+
+msgid "Don't save"
+msgstr "Não salvar"
 
 msgid "Donchian Channels"
 msgstr "Canais de Donchian"
@@ -2722,6 +2737,15 @@ msgstr "Margem bruta"
 
 msgid "Gross profit"
 msgstr "Lucro bruto"
+
+msgid "Group"
+msgstr "Agrupar"
+
+msgid "Group selected drawings"
+msgstr "Agrupar os desenhos selecionados"
+
+msgid "Group {n}"
+msgstr "Grupo {n}"
 
 msgid "Growth and margins"
 msgstr "Crescimento e margens"
@@ -3592,6 +3616,9 @@ msgstr ""
 msgid "Mahatma Gandhi Jayanti"
 msgstr ""
 
+msgid "Main"
+msgstr "Principal"
+
 msgid "Main chart"
 msgstr "Gráfico principal"
 
@@ -4395,6 +4422,9 @@ msgstr "Do valor de cada execução"
 
 msgid "Off"
 msgstr "Não"
+
+msgid "Off: changes are kept only when you save the layout"
+msgstr "Desligado: as alterações só ficam quando você salva o layout"
 
 msgid "Offset"
 msgstr "Deslocamento"
@@ -5662,6 +5692,9 @@ msgstr "Salvar como"
 msgid "Save as default"
 msgstr "Salvar como padrão"
 
+msgid "Save changes to “{name}”?"
+msgstr "Salvar as alterações em “{name}”?"
+
 msgid "Save chart template"
 msgstr "Salvar modelo de gráfico"
 
@@ -5838,6 +5871,9 @@ msgstr "Enviar um e-mail de teste"
 msgid "Send a test message"
 msgstr "Enviar uma mensagem de teste"
 
+msgid "Send backward"
+msgstr "Enviar para trás"
+
 msgid "Send to"
 msgstr "Enviar para"
 
@@ -5846,6 +5882,9 @@ msgstr "Enviar para um dispositivo próximo"
 
 msgid "Send to another device"
 msgstr "Enviar para outro dispositivo"
+
+msgid "Send to back"
+msgstr "Enviar para o plano de fundo"
 
 msgid "Sending"
 msgstr "Enviando"
@@ -7069,6 +7108,9 @@ msgstr "Ultra"
 msgid "Undo"
 msgstr "Desfazer"
 
+msgid "Ungroup"
+msgstr "Desagrupar"
+
 msgid "Union Budget session"
 msgstr "Sessão do orçamento da União"
 
@@ -7303,14 +7345,14 @@ msgstr "Dia de Vitória"
 msgid "Visibility"
 msgstr "Visibilidade"
 
-msgid "Visibility on intervals"
-msgstr "Visibilidade por intervalo"
-
 msgid "Visible Average Price"
 msgstr "Preço médio visível"
 
 msgid "Visible as {0}"
 msgstr "Visível como {0}"
+
+msgid "Visual order and visibility on intervals"
+msgstr "Ordem visual e visibilidade por intervalo"
 
 msgid "Vol {0}"
 msgstr "Vol {0}"

@@ -8,11 +8,25 @@
 - **Order flow for China's futures.** The Order flow panel works on TianQin's contracts: the book (five levels on SHFE and INE, one elsewhere), and what was bought and sold at each price. TianQin sends a snapshot twice a second rather than each trade, so each snapshot's volume counts as one trade, bought at the ask or sold at the bid.
 - **Search by China's futures exchange.** Under Futures, symbol search lists SHFE, DCE, CZCE, CFFEX, INE and GFEX to pick from, as it does exchanges for coins and stocks.
 - **China futures in the Calendar.** The Calendar widget lists China's futures exchanges with the other markets: their sessions, the next open or close, and their holidays, now known to the end of 2027 (also for Shanghai's stocks).
+- **Each workspace has its own layout.** The workspaces in the title bar are now like a browser's tabs: each has one layout open, and the layout menu works on the one shown. A new workspace starts on a throwaway **Untitled** layout (your default chart settings, no indicators, no drawings): what you put on it stays with that workspace, even after a restart, but no layout is made and nothing asks to be saved; closing the workspace throws it away. Save layout or Rename turns it into a layout any workspace can open. Picking a layout another workspace has open goes to that workspace. Layouts saved with several workspaces become one layout per workspace when you update.
+- **Drawings belong to the layout,** as on TradingView: a copy of a layout has its own copy of them, a new layout starts with none, and deleting a drawing in one layout leaves the others alone. Layouts made before keep showing the drawings they showed.
+- **Groups of drawings.** Select several drawings (Ctrl+click, or Ctrl+drag a box) and pick the folder button on their bar, or the one at the top of the Object tree. A group shows as a folder in the Object tree: show or hide it, lock it or remove it all at once, double-click it to rename it, and drag drawings into it, out of it or to a new place. A click on a grouped drawing on the chart picks its whole group, as on TradingView.
+- **Visual order.** The eye button on a drawing's bar now starts with Bring to front, Bring forward, Send backward and Send to back. The Object tree lists drawings front to back, and dragging one there changes the order too.
+- **Shortcuts draw at the pointer.** A one-point tool's shortcut (Alt V for a vertical line, Alt H for a horizontal line, Alt C for a cross line…) draws it where the pointer is at once, as on TradingView. The tool then stays picked, or goes back to the cursor, as the pencil on the toolbar says.
+- **Layout autosave can be turned off.** In the layout menu: with Autosave off, a layout changes only when you pick Save layout, and leaving it with changes asks whether to save them.
+- **Shift+click in the Object tree** selects every drawing between the one picked and this one.
+- **Add a symbol straight into a watchlist section.** Point at a section's header and click its +, or right-click it and pick Add symbol: symbol search opens, and what you pick goes to the end of that section instead of the end of the list. A symbol already in the list moves there. Thanks to the author of pull request #84.
 
 ### Changed
 - **Open Interest is a line** instead of candles, easier to follow under the price.
+- **Visibility on intervals is simpler:** Only this interval, this interval and above, or All.
+- **Object tree and Data window** sit on a switch at the top of the widget, so a long list of drawings no longer pushes the Data window out of sight.
+- **The Alerts panel's bin is a menu.** Delete only triggered clears the alerts that went off and turned themselves off, keeping the rest; Delete all deletes every alert, as the bin did before. Thanks to the author of pull request #86.
+- **A new watchlist section's name starts selected**, so typing replaces "New section".
 
 ### Fixed
+- **The bars style opens from its own icon,** as on TradingView: the caret beside it is gone; click the current style to pick another.
+- **Rename in the layout menu** showed the last layout's name after switching layouts.
 - **Pine scripts calling a method on a deleted line, box or label** (`l.set_xy1(..)`) no longer stop with "No method called … for this value." It does nothing, as on TradingView and as `line.set_xy1(l, ..)` already did. Scripts that draw a lot hit it once older drawings were pushed out, for instance after scrolling back loaded more history.
 - **Zooming the chart keeps the newest bar in view.** The mouse wheel or a pinch on the chart zoomed around the pointer, pushing the latest bars off the right edge; now it zooms around the right edge, as on TradingView and as the time scale already did. Dragging still scrolls past the newest bar.
 

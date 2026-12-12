@@ -340,6 +340,9 @@ msgstr "水準を追加"
 msgid "Add section"
 msgstr "セクションを追加"
 
+msgid "Add symbol"
+msgstr "シンボルを追加"
+
 msgid "Add to chart"
 msgstr "チャートに追加"
 
@@ -666,6 +669,9 @@ msgstr "自動はローソク足に合わせます。価格から外れたイン
 msgid "Auto-center"
 msgstr "自動で中央に"
 
+msgid "Autosave"
+msgstr "自動保存"
+
 msgid "Average"
 msgstr "平均"
 
@@ -828,9 +834,6 @@ msgstr "バー"
 msgid "Bars per symbol"
 msgstr "銘柄あたりの足数"
 
-msgid "Bars style"
-msgstr "バーのスタイル"
-
 msgid "Base Line"
 msgstr "基準線"
 
@@ -959,6 +962,12 @@ msgstr "ブラジル市場"
 
 msgid "Brazilian stocks"
 msgstr "ブラジル株"
+
+msgid "Bring forward"
+msgstr "前面へ移動"
+
+msgid "Bring to front"
+msgstr "最前面へ移動"
 
 msgid "Brush"
 msgstr "ブラシ"
@@ -1920,11 +1929,11 @@ msgstr "削除"
 msgid "Delete alert"
 msgstr "アラートを削除"
 
+msgid "Delete alerts"
+msgstr "アラートを削除"
+
 msgid "Delete all"
 msgstr "すべて削除"
-
-msgid "Delete all alerts"
-msgstr "すべてのアラートを削除"
 
 msgid "Delete every alert. This can't be undone."
 msgstr "すべてのアラートを削除します。元に戻せません。"
@@ -1937,6 +1946,9 @@ msgstr "完全に削除"
 
 msgid "Delete list"
 msgstr "リストを削除"
+
+msgid "Delete only triggered"
+msgstr "発動済みのみ削除"
 
 msgid "Delete the selected drawing"
 msgstr "選択した描画を削除"
@@ -2015,6 +2027,9 @@ msgstr ""
 
 msgid "Diwali Laxmi Pujan"
 msgstr ""
+
+msgid "Don't save"
+msgstr "保存しない"
 
 msgid "Donchian Channels"
 msgstr "ドンチャンチャネル"
@@ -2722,6 +2737,15 @@ msgstr "売上総利益率"
 
 msgid "Gross profit"
 msgstr "総利益"
+
+msgid "Group"
+msgstr "グループ化"
+
+msgid "Group selected drawings"
+msgstr "選択した描画をグループ化"
+
+msgid "Group {n}"
+msgstr "グループ {n}"
 
 msgid "Growth and margins"
 msgstr "成長と利益率"
@@ -3592,6 +3616,9 @@ msgstr "マハー・シヴァラートリー"
 msgid "Mahatma Gandhi Jayanti"
 msgstr ""
 
+msgid "Main"
+msgstr "メイン"
+
 msgid "Main chart"
 msgstr "メインチャート"
 
@@ -4395,6 +4422,9 @@ msgstr "各約定金額に対して"
 
 msgid "Off"
 msgstr "オフ"
+
+msgid "Off: changes are kept only when you save the layout"
+msgstr "オフ：レイアウトを保存したときだけ変更が残ります"
 
 msgid "Offset"
 msgstr "オフセット"
@@ -5662,6 +5692,9 @@ msgstr "名前を付けて保存"
 msgid "Save as default"
 msgstr "既定として保存"
 
+msgid "Save changes to “{name}”?"
+msgstr "「{name}」の変更を保存しますか？"
+
 msgid "Save chart template"
 msgstr "チャートテンプレートを保存"
 
@@ -5838,6 +5871,9 @@ msgstr "テストメールを送信"
 msgid "Send a test message"
 msgstr "テストメッセージを送信"
 
+msgid "Send backward"
+msgstr "背面へ移動"
+
 msgid "Send to"
 msgstr "送信先"
 
@@ -5846,6 +5882,9 @@ msgstr "近くのデバイスに送信"
 
 msgid "Send to another device"
 msgstr "別のデバイスに送信"
+
+msgid "Send to back"
+msgstr "最背面へ移動"
 
 msgid "Sending"
 msgstr "送信中"
@@ -7069,6 +7108,9 @@ msgstr "ウルトラ"
 msgid "Undo"
 msgstr "元に戻す"
 
+msgid "Ungroup"
+msgstr "グループ解除"
+
 msgid "Union Budget session"
 msgstr "連邦予算セッション"
 
@@ -7303,14 +7345,14 @@ msgstr "ビクトリア・デー"
 msgid "Visibility"
 msgstr "表示"
 
-msgid "Visibility on intervals"
-msgstr "時間足ごとの表示"
-
 msgid "Visible Average Price"
 msgstr "可視平均価格"
 
 msgid "Visible as {0}"
 msgstr "{0} として表示中"
+
+msgid "Visual order and visibility on intervals"
+msgstr "表示順と時間足ごとの表示"
 
 msgid "Vol {0}"
 msgstr "出来高 {0}"

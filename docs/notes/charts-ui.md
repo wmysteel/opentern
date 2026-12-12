@@ -289,13 +289,12 @@ Not checked on Windows yet (resize from the edges, Snap, the shadow).
   (Nov 2026: 0.86 ms with 1, 0.73 ms with 11; a switch ~28 ms, slowest 54 ms). `Chord::usable` now allows Tab, Enter and
   the arrows with Ctrl or Alt. Still: `workspaces`. The agent acts on the shown one.
 - **Favourite bars styles** (Dec 2026): favourites kind `bars_style` (`app::BARS_STYLE_FAVS`, keys
-  `SeriesKind::key`), `App::bars_styles` in `SeriesKind::ALL` order. With none starred the top bar
-  keeps the single style button (`chart_type_menu(.., caret: false)`); with some, each is a
-  `w::bar_icon_toggle` (the current one in the accent; the current style too if it isn't
-  starred), then a caret opens the menu. The menu's rows are `w::menu_item_painted_trailing`
+  `SeriesKind::key`), `App::bars_styles` in `SeriesKind::ALL` order. Each starred one is a
+  `w::bar_icon_toggle`, then the current style's (in the accent), which opens the menu as on
+  TradingView: no caret (`chart_type_menu(.., &resp)`). The menu's rows are `w::menu_item_painted_trailing`
   with `shell::row_star`: unlike the interval rows, every row shows a quiet outline star (with
   hover-only stars nobody found the feature). The popup has a fixed id (`bars-style-menu`): starring
-  the first style swaps the icon button for the caret, which would otherwise close it. It closes
+  a style adds or drops buttons before it, which would otherwise close it. It closes
   only on a pick or a click outside.
 - **Multi-chart** (`multi.rs`): 15 grids for 1–8 charts; sync symbol, interval,
   crosshair (default on), time, date range. **The active chart lives in
@@ -508,7 +507,7 @@ Not checked on Windows yet (resize from the edges, Snap, the shadow).
 - Watchlists (`watchlists.rs`): `Item::{Section, Symbol}` (untagged JSON, so
   old symbol arrays load), `Watchlist::symbols()`; title button with a menu
   (rename, add section, new list, delete), switcher circles, drag
-  to reorder, sections fold. Still `watch-sections` splits the starter list.
+  to reorder, sections fold; a header's + (shown while pointed at) or its menu's Add symbol adds to that section (`Pick::Section`), and a new section's name starts selected. Still `watch-sections` splits the starter list.
   A row's menu has Open in new workspace (PR #54); dragging a row onto the
   workspace row does the same (also from a colour's list, which doesn't
   reorder). While held, the row's logo and ticker ride on a card under the
@@ -666,8 +665,9 @@ switches auto back on. The agent: `chart_view scale {price_only}`. Still: `scale
 
 ## Top bar: starred intervals and styles, fitting narrow windows (Dec 2026)
 Intervals and bars styles behave alike: starred ones inline, the current one always shown (in
-the accent), then a caret opening the menu; menus have a fixed id (`interval-menu`,
-`bars-style-menu`) so starring, which changes the buttons before the caret, doesn't close
+the accent), then the menu (intervals: a caret; styles: the current style's icon opens it);
+menus have a fixed id (`interval-menu`,
+`bars-style-menu`) so starring, which changes the buttons before the menu's, doesn't close
 them, and every row shows a faint star (`interval_row`, `row_star`). An empty interval list
 means the six defaults only until `intervals_set` is stored (the first star or unstar).
 `top_bar` fits by priority: each item's width as last drawn (`top-bar-widths` in egui data);
@@ -778,4 +778,67 @@ the main chart also saves `main: true` (scripts restored through
 `pine_host`/`scripting` apply it with `set_pane`). The menu is an
 `egui::Popup` of kind Menu: under a plain `Area` egui's nested menu closed
 as the pointer entered it.
+
+## Groups, visual order, instant shortcuts (Dec 2026)
+- **Groups** (`chart/groups.rs`): a `Tag { id, name }` on each drawing,
+  nothing stored apart (saving, undo, export unchanged). A group's
+  drawings always sit together in the list (`tidy`, at its frontmost
+  one); an empty group is simply gone. A click on a grouped drawing picks
+  the group (`DrawUi::select_with`); Ctrl+click still takes one. The
+  several-drawings bar names the group and offers Group/Ungroup.
+- **Visual order** = the list's order (first at the back). `reorder` moves
+  whole groups among everything, or drawings within their group when only
+  some of it is picked. The buttons sit at the top of the eye (Visibility)
+  panel, the maintainer's call: order is about what you see.
+- **Object tree** (`objects.rs`): Object tree / Data window on a switch
+  (`side::ObjTab`, as the Calendar's). Drawings list front to back; groups
+  are folders (caret, eye, lock, remove, double-click to rename). Drag and
+  drop (`drop_target`): on a folder's middle → into it at its top; between
+  a group's drawings → into it; anywhere else → out of groups; a group never
+  lands inside another.
+- **Instant shortcuts**: a one-point tool's shortcut (`run_shortcut`) sets
+  `DrawUi::place_now`; the next pass places it at the pointer, unselected
+  (no drawing bar), and the pencil decides whether the tool stays. Off the
+  chart, the tool is only picked (`shell.rs` clears the flag).
+- **Visibility on intervals** shows only Only {tf} / {tf} and above / All
+  (the maintainer: the per-unit ranges were too much). `Visibility` keeps
+  its ranges, so older drawings with custom ranges still work; none of the
+  three is lit for them.
+- **Tree**: Shift+click picks the range from the anchor (`DrawUi::selected`)
+  in the tree's order (`range`); renaming keeps the caret and folder.
+
+## Workspaces own layouts; drawings in layouts (Dec 2026)
+The maintainer's call: workspaces are like browser tabs, each with one
+named layout open; layouts are one set of charts (`LayoutState`), and
+drawings live in the layout (`LayoutState::drawings`, by symbol id), as on
+TradingView.
+- The row is saved apart (`workspaces::ROWS_KEY`: each workspace's name and
+  layout id, and the shown one), whatever Autosave says. `App::layout_id`
+  and `layout_name` are the shown workspace's; `Ws::layout_id/name` the
+  others'.
+- `migrate` (once, while there's no row): a layout saved as a `LayoutSet`
+  with several workspaces splits into a layout each (the shown one keeps
+  the name; others take their workspace's name or "<name> 2"); the layout
+  last open gives the row.
+- Drawings: `App::layout_drawings` (the open layout's, by symbol) +
+  `drawings_now` (live charts' on top) go into `layout_state`; charts load
+  from it. A layout saved before (`drawings: None`) shows the old
+  workspace-wide `drawings` table (`legacy_drawings`) until saved. That
+  table stays as it was (Export and import still lists it).
+- Layout menu: picking a layout another workspace has open switches to it;
+  layouts open anywhere can't be deleted from the menu.
+- **Untitled** (the maintainer, 12 Dec 2026: a new layout per workspace was
+  annoying): new and duplicated workspaces, and New layout, get layout id
+  `workspaces::UNTITLED` (0) and `blank_state()` (default chart template,
+  no studies, no drawings). Its charts are kept in the row
+  (`Row::state`, rewritten by `autosave` when they change), never as a
+  layout; it never asks to save. Save layout / Rename / Make a copy make it
+  a layout (`save_as_layout`). New workspaces no longer copy workspace 1's
+  look (`follow_first_style` is gone).
+- Autosave off (`layouts::AUTOSAVE`): Open/New on a layout with changes
+  asks first (`Modal::SaveChanges`). `layout_unsaved` needs a difference
+  from both the saved copy and `layout_clean` (the state just after opening
+  or saving), compared without `view` and panes' `scale.hi/lo` (an
+  auto-scaled pane moves those every tick: that made the prompt flaky). Other workspaces keep their unsaved state in memory;
+  closing the app drops it (no prompt there yet).
 

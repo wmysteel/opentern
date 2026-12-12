@@ -340,6 +340,9 @@ msgstr ""
 msgid "Add section"
 msgstr ""
 
+msgid "Add symbol"
+msgstr ""
+
 msgid "Add to chart"
 msgstr ""
 
@@ -666,6 +669,9 @@ msgstr ""
 msgid "Auto-center"
 msgstr ""
 
+msgid "Autosave"
+msgstr ""
+
 msgid "Average"
 msgstr ""
 
@@ -828,9 +834,6 @@ msgstr ""
 msgid "Bars per symbol"
 msgstr ""
 
-msgid "Bars style"
-msgstr ""
-
 msgid "Base Line"
 msgstr ""
 
@@ -958,6 +961,12 @@ msgid "Brazilian Markets"
 msgstr ""
 
 msgid "Brazilian stocks"
+msgstr ""
+
+msgid "Bring forward"
+msgstr ""
+
+msgid "Bring to front"
 msgstr ""
 
 msgid "Brush"
@@ -1920,10 +1929,10 @@ msgstr ""
 msgid "Delete alert"
 msgstr ""
 
-msgid "Delete all"
+msgid "Delete alerts"
 msgstr ""
 
-msgid "Delete all alerts"
+msgid "Delete all"
 msgstr ""
 
 msgid "Delete every alert. This can't be undone."
@@ -1936,6 +1945,9 @@ msgid "Delete for good"
 msgstr ""
 
 msgid "Delete list"
+msgstr ""
+
+msgid "Delete only triggered"
 msgstr ""
 
 msgid "Delete the selected drawing"
@@ -2014,6 +2026,9 @@ msgid "Diwali Balipratipada"
 msgstr ""
 
 msgid "Diwali Laxmi Pujan"
+msgstr ""
+
+msgid "Don't save"
 msgstr ""
 
 msgid "Donchian Channels"
@@ -2721,6 +2736,15 @@ msgid "Gross margin"
 msgstr ""
 
 msgid "Gross profit"
+msgstr ""
+
+msgid "Group"
+msgstr ""
+
+msgid "Group selected drawings"
+msgstr ""
+
+msgid "Group {n}"
 msgstr ""
 
 msgid "Growth and margins"
@@ -3592,6 +3616,9 @@ msgstr ""
 msgid "Mahatma Gandhi Jayanti"
 msgstr ""
 
+msgid "Main"
+msgstr ""
+
 msgid "Main chart"
 msgstr ""
 
@@ -4394,6 +4421,9 @@ msgid "Of each fill's value"
 msgstr ""
 
 msgid "Off"
+msgstr ""
+
+msgid "Off: changes are kept only when you save the layout"
 msgstr ""
 
 msgid "Offset"
@@ -5662,6 +5692,9 @@ msgstr ""
 msgid "Save as default"
 msgstr ""
 
+msgid "Save changes to “{name}”?"
+msgstr ""
+
 msgid "Save chart template"
 msgstr ""
 
@@ -5838,6 +5871,9 @@ msgstr ""
 msgid "Send a test message"
 msgstr ""
 
+msgid "Send backward"
+msgstr ""
+
 msgid "Send to"
 msgstr ""
 
@@ -5845,6 +5881,9 @@ msgid "Send to a nearby device"
 msgstr ""
 
 msgid "Send to another device"
+msgstr ""
+
+msgid "Send to back"
 msgstr ""
 
 msgid "Sending"
@@ -7069,6 +7108,9 @@ msgstr ""
 msgid "Undo"
 msgstr ""
 
+msgid "Ungroup"
+msgstr ""
+
 msgid "Union Budget session"
 msgstr ""
 
@@ -7303,13 +7345,13 @@ msgstr ""
 msgid "Visibility"
 msgstr ""
 
-msgid "Visibility on intervals"
-msgstr ""
-
 msgid "Visible Average Price"
 msgstr ""
 
 msgid "Visible as {0}"
+msgstr ""
+
+msgid "Visual order and visibility on intervals"
 msgstr ""
 
 msgid "Vol {0}"
