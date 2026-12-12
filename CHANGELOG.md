@@ -13,6 +13,7 @@
 
 ### Fixed
 - **Pine scripts calling a method on a deleted line, box or label** (`l.set_xy1(..)`) no longer stop with "No method called … for this value." It does nothing, as on TradingView and as `line.set_xy1(l, ..)` already did. Scripts that draw a lot hit it once older drawings were pushed out, for instance after scrolling back loaded more history.
+- **Zooming the chart keeps the newest bar in view.** The mouse wheel or a pinch on the chart zoomed around the pointer, pushing the latest bars off the right edge; now it zooms around the right edge, as on TradingView and as the time scale already did. Dragging still scrolls past the newest bar.
 
 ## 0.3.21 (2026-12-11)
 
