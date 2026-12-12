@@ -777,7 +777,10 @@ workspace settings (`tq_user`), password in the keychain (`tqsdk-password`).
   Future/Cont/Index, not expired; ~1,060 in 0.7 s, 11 Dec 2026), kept to
   China's six futures exchanges by `code` (indices of stocks share the
   class; main contracts and indices have the exchange `KQ`, so there's no
-  exchange filter), with names (螺纹钢2505) and price steps. A TianQin
+  exchange filter), with names (螺纹钢2505) and price steps. Search's
+  Futures tab picks between the six (`dialogs/symbol.rs` `VENUES`):
+  `SearchFilter::admits` reads a `TQ:` symbol's exchange from its code
+  (`SHFE.rb2705`, `KQ.m@SHFE.rb`). A TianQin
   symbol ranks by its last part (`hub::rank`): "rb" puts KQ.m@SHFE.rb and
   KQ.i@SHFE.rb first, "rb2505" the contract. A code not in the list (an
   expired contract) is still asked for as typed (`Tq::lookup`).
