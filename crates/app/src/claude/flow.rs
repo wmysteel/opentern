@@ -229,6 +229,7 @@ impl App {
                     self.chart.symbol.id
                 ));
             }
+            Status::Unsupported(Unsupported::Said(why)) => return error(why.to_string()),
             _ if s.bids.is_empty() && s.asks.is_empty() => {
                 return error(format!(
                     "The order book for {} isn't in yet ({:?}). Try again in a moment.",

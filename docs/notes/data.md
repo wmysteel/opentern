@@ -862,6 +862,17 @@ workspace settings (`tq_user`), password in the keychain (`tqsdk-password`).
   without one) instead of opening a daily window (it would stay open for
   good). TianQin pushes quotes to the worker, so asking reads memory:
   every second (`keyed_every`). A first ask waits up to 5 s for the quote.
+- **Order flow** (`book/tianqin.rs`, Dec 2026): TianQin has no trade feed,
+  only a snapshot every 500 ms (CZCE ~1 s): `Tq::depth` streams a tick
+  window's new rows (`Ask::Depth`, `tqsdk::Depth`), the latest first so a
+  closed market still shows its last book. Free accounts get five levels
+  on SHFE and INE, one on DCE, CZCE, CFFEX and GFEX. A trade is the
+  volume's rise at the last price; buyer at or above the previous best
+  ask, seller at or below the best bid, else no side (a night of ticks:
+  89–100% of the volume got a side; CFFEX IF the lowest). Indices
+  (`KQ.i@`) and `_OI` tickers have no book; no account or a proxy says
+  so (`Unsupported::Said`). Checked live in `a_real_account` (closed
+  market: the last book only).
 - Checked on a free account (11 Dec 2026): login, lookup, 1m/1h/1D/1W
   windows and their dates, live bars in the night session (Friday night's
   daily bar is Monday's). Run it with

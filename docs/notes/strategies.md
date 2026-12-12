@@ -210,6 +210,9 @@ Moved out of `AGENTS.md` (Nov 2026) to keep the briefing short. Keep it current:
     restarts it. 60 s live: 0 resyncs; trades that fit the book: Bitfinex
     all, Gemini ~76%.
   - The agent reads it with `order_flow` (`docs/notes/agents.md`).
+  - **China's futures** (TianQin, Dec 2026): snapshots, not trades; how
+    trades and their sides are worked out is in `docs/notes/data.md` →
+    TianQin → Order flow.
 
 - **Bar magnifier** (`use_bar_magnifier`, issue #51, Dec 2026; or Properties →
   Bar magnifier): finished historical bars fill along the chart symbol's
